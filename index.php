@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+ini_set('display_errors', '0');
+
+require __DIR__ . '/app/core/database.php';
+require __DIR__ . '/app/core/http.php';
+require __DIR__ . '/app/models/content.php';
+require __DIR__ . '/app/models/admin.php';
+require __DIR__ . '/app/validators/content.php';
+require __DIR__ . '/app/services/images.php';
+require __DIR__ . '/app/controllers/admin.php';
+require __DIR__ . '/app/controllers/landing.php';
+
+$path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/') ?: '/';
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+try {
+    if (!in_array($method, ['GET', 'HEAD', 'POST'], true)) {
+        header('Allow: GET, HEAD, POST');
+        http_response_code(405);
+    } elseif (str_starts_with($path, '/media/') && $method !== 'POST') {
+        serveImage($path);
+    } elseif ($path === '/admin' || str_starts_with($path, '/admin/')) {
+        handleAdmin(openDatabase(), $path, $method === 'HEAD' ? 'GET' : $method);
+    } elseif (in_array($path, ['/', '/index.php', '/llms.txt'], true) && $method === 'POST') {
+        header('Allow: GET, HEAD');
+        http_response_code(405);
+    } elseif ($path === '/llms.txt') {
+        showLlms(openDatabase());
+    } elseif ($path === '/' || $path === '/index.php') {
+        showLanding(openDatabase());
+    } elseif ($path === '/index.html') {
+        redirect('/');
+    } else {
+        http_response_code(404);
+    }
+} catch (Throwable $error) {
+    error_log((string) $error);
+    http_response_code(503);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo 'Страница временно недоступна.';
+}

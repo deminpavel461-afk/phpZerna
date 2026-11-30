@@ -1,0 +1,435 @@
+<?php
+
+declare(strict_types=1);
+
+function startAdminSession(): void
+{
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex');
+    session_start([
+        'use_strict_mode' => true,
+        'cookie_path' => '/admin',
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'Lax',
+        'cookie_secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || getenv('ZERNA_HTTPS') === '1',
+    ]);
+    $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+}
+
+function showAdmin(string $page, string $title, array $data = []): void
+{
+    $notice = $_SESSION['notice'] ?? '';
+    unset($_SESSION['notice']);
+    render('admin/layout', $data + [
+        'page' => $page, 'title' => $title, 'notice' => $notice, 'csrf' => $_SESSION['csrf'], 'errors' => [],
+    ]);
+}
+
+function handleAdmin(PDO $database, string $path, string $method): void
+{
+    startAdminSession();
+    $hash = getAdminHash($database);
+    $authorized = $hash !== '' && hash_equals(hash('sha256', $hash), $_SESSION['admin'] ?? '')
+        && time() - ($_SESSION['last_active'] ?? 0) < 3600;
+    if ($method === 'POST' && !hash_equals($_SESSION['csrf'], postText('csrf'))) {
+        http_response_code(403);
+        showAdmin('error', 'Обновите страницу', ['message' => 'Срок действия формы истёк. Откройте панель и повторите действие.']);
+        return;
+    }
+    if (!$authorized) {
+        unset($_SESSION['admin'], $_SESSION['last_active']);
+        $errors = [];
+        if ($method === 'POST' && $path === '/admin') {
+            $client = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local');
+            $password = $_POST['password'] ?? null;
+            if (!reserveLoginAttempt($database, $client, time())) {
+                http_response_code(429);
+                $errors['password'] = 'Слишком много попыток. Повторите вход через 15 минут.';
+            } elseif ($hash !== '' && is_string($password) && password_verify($password, $hash)) {
+                resetLoginAttempts($database, $client);
+                session_regenerate_id(true);
+                $_SESSION = ['admin' => hash('sha256', $hash), 'last_active' => time(), 'csrf' => bin2hex(random_bytes(32))];
+                redirect('/admin/menu');
+            } else {
+                $errors['password'] = 'Проверьте пароль и попробуйте снова.';
+            }
+        }
+        showAdmin('login', 'Вход в админ-панель', ['errors' => $errors]);
+        return;
+    }
+    $_SESSION['last_active'] = time();
+    if ($path === '/admin') {
+        redirect('/admin/menu');
+    }
+    if ($path === '/admin/logout' && $method === 'POST') {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        redirect('/admin');
+    }
+    if ($path === '/admin/contacts') {
+        editContacts($database, $method);
+        return;
+    }
+    if (in_array($path, ['/admin/menu/reorder', '/admin/menu/delete', '/admin/menu/move'], true)) {
+        if ($method !== 'POST') {
+            header('Allow: POST');
+            http_response_code(405);
+            return;
+        }
+        match ($path) {
+            '/admin/menu/delete' => deleteSelectedMenuItems($database),
+            '/admin/menu/move' => moveUncategorizedMenuItem($database),
+            default => reorderMenuItems($database),
+        };
+        return;
+    }
+    if ($path === '/admin/menu/import') {
+        importMenuBatch($database, $method);
+        return;
+    }
+    if ($method === 'GET' && preg_match('~^/admin/menu/import/photo/([a-f0-9]{32})$~D', $path, $matches)) {
+        $staged = 'batch-media/' . $matches[1] . '.webp';
+        $thumb = storagePath() . '/batch-media/' . $matches[1] . '-small.webp';
+        if (in_array($staged, array_column($_SESSION['menu_batch_images'] ?? [], 'path'), true) && is_file($thumb)) {
+            header('Content-Type: image/webp');
+            header('X-Content-Type-Options: nosniff');
+            readfile($thumb);
+        } else {
+            http_response_code(404);
+        }
+        return;
+    }
+    if (preg_match('~^/admin/menu/subcategories/(new|[1-9][0-9]*)$~D', $path, $matches)) {
+        editMenuSubcategory($database, $matches[1] === 'new' ? 0 : (int) $matches[1], $method);
+        return;
+    }
+    if (preg_match('~^/admin/(menu|catalog)(?:/(new|[1-9][0-9]*))?$~D', $path, $matches)) {
+        $section = $matches[1];
+        $item = $matches[2] ?? null;
+        $categories = itemCategories($section);
+        $requestedCategory = $_GET['category'] ?? null;
+        $selectedCategory = $section === 'menu' && is_string($requestedCategory) && isset($categories[$requestedCategory])
+            ? $requestedCategory : null;
+        if ($item === null && $method === 'GET') {
+            $items = getItems($database, $section);
+            $data = [];
+            if ($section === 'menu') {
+                $uncategorized = array_filter($items, static fn (array $row): bool => !isset($categories[$row['category']]));
+                if ($uncategorized && $requestedCategory === 'uncategorized') {
+                    $selectedCategory = 'uncategorized';
+                    $items = $uncategorized;
+                }
+                $selectedCategory ??= array_key_first($categories);
+                $search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 120) : '';
+                if ($search !== '') {
+                    $items = array_filter($items, static fn (array $row): bool => mb_stripos($row['name'], $search) !== false);
+                }
+                $groups = $selectedCategory === 'uncategorized'
+                    ? [['id' => 0, 'name' => 'Без категории', 'items' => $items]]
+                    : groupMenuItems($items, getMenuSubcategories($database), $selectedCategory);
+                $data = ['groups' => $groups, 'search' => $search, 'hasUncategorized' => (bool) $uncategorized];
+            }
+            showAdmin($section === 'menu' ? 'menu' : 'items', $section === 'menu' ? 'Меню кофейни' : 'Каталог товаров', $data + [
+                'section' => $section, 'items' => $items, 'variants' => getVariants($database),
+                'categories' => $categories, 'selectedCategory' => $selectedCategory,
+            ]);
+            return;
+        }
+        if ($item !== null) {
+            if ($section === 'menu' && $requestedCategory === 'uncategorized' && $item !== 'new') {
+                $selectedCategory = 'uncategorized';
+            }
+            editItem($database, $section, $item === 'new' ? 0 : (int) $item, $method, $categories, $selectedCategory);
+            return;
+        }
+    }
+    http_response_code(404);
+    showAdmin('error', 'Страница не найдена', ['message' => 'Вернитесь к списку разделов.']);
+}
+
+function importMenuBatch(PDO $database, string $method): void
+{
+    $categories = itemCategories('menu');
+    $requested = $_GET['category'] ?? '';
+    $category = is_string($requested) && isset($categories[$requested]) ? $requested : array_key_first($categories);
+    $source = $method === 'POST' && is_string($_POST['source'] ?? null) ? $_POST['source'] : '';
+    $source = str_replace(["\r\n", "\r"], "\n", $source);
+    $visible = $method === 'POST' && postText('visible') === '1';
+    $rows = [];
+    $messages = [];
+    $files = $_SESSION['menu_batch_images'] ?? [];
+    $listUrl = '/admin/menu?category=' . rawurlencode($category);
+    if ($method === 'POST') {
+        $intent = postText('intent');
+        try {
+            $uploaded = $intent === 'clear' ? [] : stageMenuBatchImages($_FILES['photos'] ?? []);
+            if ($uploaded || $intent === 'clear') {
+                foreach ($files as $file) removeUploadedImage($file['path']);
+                $files = $uploaded;
+                $_SESSION['menu_batch_images'] = $files;
+                unset($_SESSION['menu_batch_preview']);
+            }
+        } catch (InvalidArgumentException $error) {
+            $messages[] = $error->getMessage();
+        } catch (RuntimeException $error) {
+            error_log((string) $error);
+            $messages[] = 'Не удалось подготовить фотографии. Попробуйте загрузить их ещё раз.';
+        }
+        if ($intent !== 'clear') {
+            [$rows, $rowMessages] = parseMenuBatch($source, $categories, getMenuSubcategories($database));
+            [$rows, $photoMessages] = matchMenuBatchImages($rows, $files);
+            $messages = array_merge($messages, $rowMessages, $photoMessages);
+        }
+        if (!$messages && $intent !== 'clear') {
+            $signature = hash('sha256', serialize([$visible, $source, $rows]));
+            if ($intent === 'save') {
+                if (!hash_equals($_SESSION['menu_batch_preview'] ?? '', $signature)) {
+                    $messages[] = 'Данные изменились. Проверьте список перед сохранением.';
+                } else {
+                    try {
+                        $messages = saveMenuBatch($database, $rows, $visible);
+                    } catch (RuntimeException $error) {
+                        error_log((string) $error);
+                        $messages[] = 'Не удалось сохранить пакет. Попробуйте ещё раз.';
+                    }
+                    if (!$messages) {
+                        foreach ($files as $file) removeUploadedImage($file['path']);
+                        unset($_SESSION['menu_batch_preview'], $_SESSION['menu_batch_images']);
+                        $_SESSION['notice'] = 'Пакет позиций добавлен.';
+                        redirect($listUrl);
+                    }
+                }
+            } else {
+                [, $messages] = inspectMenuBatchDestinations($database, $rows);
+                if (!$messages) {
+                    $_SESSION['menu_batch_preview'] = $signature;
+                }
+            }
+        }
+        if ($messages) {
+            http_response_code(422);
+        }
+    }
+    showAdmin('menu-import', 'Пакетное добавление позиций', [
+        'section' => 'menu', 'categories' => $categories, 'files' => $files,
+        'source' => $source, 'visible' => $visible, 'listUrl' => $listUrl,
+        'preview' => $messages ? [] : $rows, 'messages' => $messages,
+    ]);
+}
+
+function reorderMenuItems(PDO $database): void
+{
+    header('Content-Type: application/json; charset=UTF-8');
+    $category = postText('category');
+    $group = filter_var(postText('group'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    $previous = filter_var_array(explode(',', postText('previous')), FILTER_VALIDATE_INT);
+    $order = filter_var_array(explode(',', postText('order')), FILTER_VALIDATE_INT);
+    if (!isset(itemCategories('menu')[$category]) || $group === false || count($order) < 2 || count($order) > 99999
+        || in_array(false, $order, true) || in_array(false, $previous, true)) {
+        http_response_code(422);
+        echo '{"success":false}';
+        return;
+    }
+    if (!saveMenuItemOrder($database, $category, $group, $previous, $order)) {
+        http_response_code(409);
+        echo '{"success":false}';
+        return;
+    }
+    echo '{"success":true}';
+}
+
+function deleteSelectedMenuItems(PDO $database): void
+{
+    $category = postText('category');
+    $categories = itemCategories('menu');
+    $selection = [];
+    foreach (explode(',', postText('items')) as $entry) {
+        $parts = explode(':', $entry);
+        $values = array_map(static fn (string $part) => filter_var($part, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]), $parts);
+        if (count($values) !== 2 || in_array(false, $values, true) || isset($selection[$values[0]])) {
+            menuMutationResponse(422);
+            return;
+        }
+        $selection[$values[0]] = $values[1];
+    }
+    if ($category !== 'uncategorized' && !isset($categories[$category])) {
+        menuMutationResponse(422);
+        return;
+    }
+    if (!deleteMenuItems($database, $category, $selection)) {
+        menuMutationResponse(409);
+        return;
+    }
+    $_SESSION['notice'] = 'Удалено позиций: ' . count($selection) . '.';
+    menuMutationResponse(200);
+}
+
+function moveUncategorizedMenuItem(PDO $database): void
+{
+    $category = postText('category');
+    $id = filter_var(postText('id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $revision = filter_var(postText('revision'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (!isset(itemCategories('menu')[$category]) || $id === false || $revision === false) {
+        menuMutationResponse(422);
+        return;
+    }
+    if (!assignMenuItemCategory($database, $id, $revision, $category)) {
+        menuMutationResponse(409);
+        return;
+    }
+    $_SESSION['notice'] = 'Позиция перемещена в категорию «' . itemCategories('menu')[$category] . '».';
+    menuMutationResponse(200);
+}
+
+function menuMutationResponse(int $status): void
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode(['success' => $status === 200]);
+}
+
+function editMenuSubcategory(PDO $database, int $id, string $method): void
+{
+    $categories = itemCategories('menu');
+    $requestedCategory = $_GET['category'] ?? null;
+    $category = is_string($requestedCategory) && isset($categories[$requestedCategory]) ? $requestedCategory : array_key_first($categories);
+    $groups = getMenuSubcategories($database);
+    $group = $id ? ($groups[$category][$id] ?? null) : ['name' => '', 'position' => 100];
+    if ($group === null) {
+        http_response_code(404);
+        showAdmin('error', 'Подкатегория не найдена', ['section' => 'menu', 'message' => 'Откройте подкатегорию из списка меню.']);
+        return;
+    }
+    $listUrl = '/admin/menu?category=' . rawurlencode($category);
+    $errors = [];
+    if ($method === 'POST') {
+        $group = ['name' => postText('name'), 'position' => postText('position')];
+        if ($group['name'] === '' || mb_strlen($group['name']) > 80 || str_contains($group['name'], "\n")) {
+            $errors['name'] = 'Укажите название одной строкой до 80 символов.';
+        }
+        if (!preg_match('/^\d{1,5}$/D', $group['position'])) {
+            $errors['position'] = 'Укажите число от 0 до 99 999.';
+        }
+        if (!$errors) {
+            if (saveMenuSubcategory($database, $category, $id, $group['name'], (int) $group['position'])) {
+                $_SESSION['notice'] = 'Подкатегория сохранена.';
+                redirect($listUrl);
+            }
+            $errors['name'] = 'В этой категории уже есть подкатегория с таким названием.';
+        }
+        http_response_code(422);
+    }
+    showAdmin('menu-subcategory', $id ? 'Настройка подкатегории' : 'Новая подкатегория', [
+        'section' => 'menu', 'group' => $group, 'categoryName' => $categories[$category],
+        'listUrl' => $listUrl, 'errors' => $errors,
+    ]);
+}
+
+function editContacts(PDO $database, string $method): void
+{
+    $contacts = getContacts($database);
+    $revision = $contacts['revision'];
+    $hours = getOpeningHours($database);
+    $errors = [];
+    if ($method === 'POST') {
+        [$contacts, $hours, $errors] = validateContacts($contacts);
+        if (!$errors) {
+            $upload = null;
+            try {
+                $upload = saveImageUpload('map_image', 1478);
+                $previous = $contacts['map_image'];
+                $contacts['map_image'] = $upload ?? $previous;
+                if (!saveContacts($database, $contacts, $hours, (int) postText('revision'))) {
+                    removeUploadedImage($upload ?? '');
+                    showAdminConflict('contacts');
+                    return;
+                }
+                if ($upload !== null) {
+                    removeUploadedImage($previous);
+                }
+                $_SESSION['notice'] = 'Контакты и график сохранены.';
+                redirect('/admin/contacts');
+            } catch (InvalidArgumentException $error) {
+                $errors['map_image'] = $error->getMessage();
+            } catch (Throwable $error) {
+                removeUploadedImage($upload ?? '');
+                throw $error;
+            }
+        }
+        http_response_code(422);
+    }
+    showAdmin('contacts', 'Контакты и часы работы', [
+        'section' => 'contacts', 'contacts' => $contacts, 'hours' => $hours, 'days' => getDayNames(), 'errors' => $errors,
+        'revision' => $method === 'POST' ? (int) postText('revision') : $revision,
+    ]);
+}
+
+function editItem(PDO $database, string $section, int $id, string $method, array $categories, ?string $selectedCategory): void
+{
+    $item = $id ? getItem($database, $section, $id) : [
+        'category' => $selectedCategory ?? array_key_first($categories), 'subcategory' => '', 'name' => '', 'description' => '', 'image' => '',
+        'price' => '', 'position' => 0, 'visible' => 1, 'available' => 1,
+    ];
+    if (!$item) {
+        http_response_code(404);
+        showAdmin('error', 'Позиция не найдена', ['message' => 'Откройте меню или каталог и выберите позицию из списка.']);
+        return;
+    }
+    $listUrl = '/admin/' . $section;
+    if ($section === 'menu') {
+        $listUrl .= '?category=' . rawurlencode($selectedCategory ?? (isset($categories[$item['category']]) ? $item['category'] : 'uncategorized'));
+    }
+    $revision = $item['revision'] ?? 0;
+    $rows = [];
+    foreach (getVariants($database)[$id] ?? [] as $volume => $price) {
+        $rows[] = [$volume, $price];
+    }
+    $errors = [];
+    $subcategories = $section === 'menu' ? getMenuSubcategories($database) : [];
+    $requestedGroup = $_GET['group'] ?? null;
+    if (!$id && is_string($requestedGroup) && isset($subcategories[$item['category']][$requestedGroup])) {
+        $item['subcategory'] = $subcategories[$item['category']][$requestedGroup]['name'];
+    }
+    if ($method === 'POST') {
+        [$item, $variants, $rows, $errors] = validateItem($section, $item);
+        if (!$errors) {
+            $upload = null;
+            try {
+                $upload = saveImageUpload('image', 760);
+                $previous = $item['image'];
+                $item['image'] = $upload ?? $previous;
+                $savedId = saveItem($database, $section, $id, $item, $variants, (int) postText('revision'));
+                if ($savedId === null) {
+                    removeUploadedImage($upload ?? '');
+                    showAdminConflict($section);
+                    return;
+                }
+                if ($upload !== null) {
+                    removeUploadedImage($previous);
+                }
+                $_SESSION['notice'] = 'Позиция сохранена.';
+                $query = $section === 'menu' ? '?category=' . rawurlencode($item['category']) : '';
+                redirect('/admin/' . $section . '/' . $savedId . $query);
+            } catch (InvalidArgumentException $error) {
+                $errors['image'] = $error->getMessage();
+            } catch (Throwable $error) {
+                removeUploadedImage($upload ?? '');
+                throw $error;
+            }
+        }
+        http_response_code(422);
+    }
+    showAdmin('item', $id ? 'Редактирование позиции' : 'Новая позиция', [
+        'section' => $section, 'item' => $item, 'categories' => $categories, 'rows' => $rows ?: [['', '']],
+        'subcategories' => $subcategories,
+        'errors' => $errors, 'revision' => $method === 'POST' ? (int) postText('revision') : $revision, 'listUrl' => $listUrl,
+    ]);
+}
+
+function showAdminConflict(string $section): void
+{
+    http_response_code(409);
+    showAdmin('error', 'Данные уже изменились', [
+        'section' => $section, 'message' => 'Откройте раздел заново, сверьте опубликованные данные и повторите правку.',
+    ]);
+}

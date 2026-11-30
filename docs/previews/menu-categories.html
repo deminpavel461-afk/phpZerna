@@ -1,0 +1,108 @@
+<div id="zerna-menu-concepts" class="viz-carousel" aria-label="Варианты меню кофейни" data-previous-label="Предыдущий вариант" data-next-label="Следующий вариант">
+  <section class="zerna-screen" data-variant="Фильтры" aria-label="Меню с фильтрами">
+    <header class="zerna-bar"><strong>Зерна</strong><span class="zerna-current">Меню</span><span>Контакты и график</span></header>
+    <div class="zerna-content">
+      <h2>Меню кофейни</h2>
+      <div class="zerna-filters" role="group" aria-label="Фильтр по категории">
+        <button type="button" data-select="all" aria-pressed="true">Все</button>
+        <button type="button" data-select="coffee" aria-pressed="false">Кофе</button>
+        <button type="button" data-select="bakery" aria-pressed="false">Выпечка</button>
+        <button type="button" data-select="desserts" aria-pressed="false">Десерты</button>
+      </div>
+      <ul class="zerna-list" aria-label="Позиции" aria-live="polite">
+        <li data-kind="coffee"><div><strong>Капучино</strong><small>Кофе · 200, 300 и 400 мл</small></div><b>от 260 ₽</b></li>
+        <li data-kind="bakery"><div><strong>Миндальный круассан</strong><small>Выпечка</small></div><b>290 ₽</b></li>
+        <li data-kind="desserts"><div><strong>Сырники</strong><small>Десерты</small></div><b>390 ₽</b></li>
+      </ul>
+    </div>
+  </section>
+  <section class="zerna-screen" data-variant="Группы на странице" aria-label="Меню с раскрывающимися группами" hidden>
+    <header class="zerna-bar"><strong>Зерна</strong><span class="zerna-current">Меню</span><span>Контакты и график</span></header>
+    <div class="zerna-content">
+      <h2>Меню кофейни</h2>
+      <div class="zerna-groups">
+        <details open><summary>Кофе <small>1 позиция</small></summary><ul class="zerna-list"><li><div><strong>Капучино</strong><small>200, 300 и 400 мл</small></div><b>от 260 ₽</b></li></ul></details>
+        <details open><summary>Выпечка <small>1 позиция</small></summary><ul class="zerna-list"><li><strong>Миндальный круассан</strong><b>290 ₽</b></li></ul></details>
+        <details><summary>Десерты <small>1 позиция</small></summary><ul class="zerna-list"><li><strong>Сырники</strong><b>390 ₽</b></li></ul></details>
+      </div>
+    </div>
+  </section>
+  <section class="zerna-screen" data-variant="Боковой список" aria-label="Меню с боковым списком категорий" hidden>
+    <header class="zerna-bar"><strong>Зерна</strong><span class="zerna-current">Меню</span><span>Контакты и график</span></header>
+    <div class="zerna-content">
+      <h2>Меню кофейни</h2>
+      <div class="zerna-split">
+        <div class="zerna-filters zerna-sidebar" role="group" aria-label="Категории">
+          <button type="button" data-select="coffee" aria-pressed="true">Кофе</button>
+          <button type="button" data-select="bakery" aria-pressed="false">Выпечка</button>
+          <button type="button" data-select="desserts" aria-pressed="false">Десерты</button>
+        </div>
+        <ul class="zerna-list" aria-label="Позиции выбранной категории" aria-live="polite">
+          <li data-kind="coffee"><div><strong>Капучино</strong><small>200, 300 и 400 мл</small></div><b>от 260 ₽</b></li>
+          <li data-kind="bakery" hidden><strong>Миндальный круассан</strong><b>290 ₽</b></li>
+          <li data-kind="desserts" hidden><strong>Сырники</strong><b>390 ₽</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+<style>
+  #zerna-menu-concepts .zerna-screen {
+    --z-paper: light-dark(#fff9ee, #282c24); --z-bg: light-dark(#f6f0e3, #22251f);
+    --z-ink: light-dark(#242620, #f0ebdb); --z-muted: light-dark(#4d5448, #b3beac);
+    --z-green: light-dark(#315341, #bfd6bf); --z-green-ink: light-dark(#fff9ee, #202b21);
+    --z-line: light-dark(#d5d8c7, #51594a);
+    min-height: 485px; overflow: hidden; background: var(--z-bg); color: var(--z-ink);
+    border: 1px solid var(--z-line); border-radius: 14px;
+    font: 15px/1.45 Manrope, system-ui, sans-serif;
+  }
+  #zerna-menu-concepts .zerna-screen [hidden] { display: none; }
+  #zerna-menu-concepts .zerna-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; padding: 14px 24px; background: var(--z-paper); border-bottom: 1px solid var(--z-line); font-size: 13px; }
+  #zerna-menu-concepts .zerna-bar strong { color: var(--z-green); font-size: 21px; }
+  #zerna-menu-concepts .zerna-current { color: var(--z-green); text-decoration: underline; text-underline-offset: 5px; }
+  #zerna-menu-concepts .zerna-content { padding: 24px; }
+  #zerna-menu-concepts h2 { font: 750 clamp(22px, 4vw, 31px)/1.2 Nunito, system-ui, sans-serif; margin: 0 0 16px; }
+  #zerna-menu-concepts .zerna-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  #zerna-menu-concepts .zerna-screen button { color: var(--z-green); background: var(--z-paper); border: 1px solid var(--z-line); border-radius: 8px; min-height: 44px; padding: 7px 12px; font: inherit; cursor: var(--cursor-interactive); }
+  #zerna-menu-concepts .zerna-screen button:hover { border-color: var(--z-green); }
+  #zerna-menu-concepts .zerna-screen button[aria-pressed="true"] { background: var(--z-green); color: var(--z-green-ink); border-color: var(--z-green); }
+  #zerna-menu-concepts .zerna-list { list-style: none; margin: 0; padding: 0; align-self: start; background: var(--z-paper); border: 1px solid var(--z-line); border-radius: 9px; }
+  #zerna-menu-concepts .zerna-list > li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 14px; padding: 13px 14px; }
+  #zerna-menu-concepts .zerna-list > li + li { border-top: 1px solid var(--z-line); }
+  #zerna-menu-concepts .zerna-list b { white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+  #zerna-menu-concepts .zerna-screen small { color: var(--z-muted); font-size: 13px; }
+  #zerna-menu-concepts .zerna-list small { display: block; }
+  #zerna-menu-concepts .zerna-groups { display: grid; gap: 8px; }
+  #zerna-menu-concepts details { padding: 0 11px 6px; background: var(--z-paper); border: 1px solid var(--z-line); border-radius: 9px; }
+  #zerna-menu-concepts summary { min-height: 38px; padding-block: 10px 4px; font-weight: 700; cursor: var(--cursor-interactive); }
+  #zerna-menu-concepts summary small { float: right; font-weight: 400; }
+  #zerna-menu-concepts details .zerna-list { background: var(--z-bg); }
+  #zerna-menu-concepts .zerna-split { display: grid; grid-template-columns: minmax(126px, 26%) minmax(0, 1fr); gap: 14px; }
+  #zerna-menu-concepts .zerna-sidebar { flex-direction: column; }
+  #zerna-menu-concepts .zerna-sidebar button { text-align: start; }
+  #zerna-menu-concepts .zerna-compact li { padding-block: 7px; }
+  @media (max-width: 480px) {
+    #zerna-menu-concepts .zerna-screen { min-height: 492px; }
+    #zerna-menu-concepts .zerna-content, #zerna-menu-concepts .zerna-bar { padding-inline: 13px; }
+    #zerna-menu-concepts .zerna-split { grid-template-columns: 1fr; gap: 0; }
+    #zerna-menu-concepts .zerna-sidebar { flex-direction: row; }
+  }
+</style>
+<script>
+  (() => {
+    const preview = document.getElementById('zerna-menu-concepts');
+    for (const variant of preview.querySelectorAll('[data-variant]')) {
+      const buttons = Array.from(variant.querySelectorAll('[data-select]'));
+      const rows = variant.querySelectorAll('[data-kind]');
+      buttons.forEach((button) => button.addEventListener('click', () => {
+        buttons.forEach((peer) => peer.setAttribute('aria-pressed', String(peer === button)));
+        rows.forEach((row) => { row.hidden = button.dataset.select !== 'all' && row.dataset.kind !== button.dataset.select; });
+      }));
+      if (globalThis.Tweak) {
+        const options = { compact: false };
+        const tweak = new Tweak({ container: variant, onChange: () => variant.classList.toggle('zerna-compact', options.compact) });
+        tweak.addToggle(options, 'compact', { label: 'Компактные строки' });
+      }
+    }
+  })();
+</script>

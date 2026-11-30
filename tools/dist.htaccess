@@ -1,0 +1,18 @@
+# Проверяем актуальность файлов на сервере при повторном запросе.
+<IfModule mod_headers.c>
+    <FilesMatch "(?:^(?:llms|robots)\.txt$|\.(html?|css|js|webp|avif|png|jpe?g|gif|svg|ico|woff2?|ttf|xml|webmanifest)$)">
+        Header set Cache-Control "no-cache, max-age=0, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
+<Files "llms.txt">
+    AddDefaultCharset UTF-8
+</Files>
+
+<IfModule mod_expires.c>
+    ExpiresActive Off
+</IfModule>

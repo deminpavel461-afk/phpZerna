@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+require dirname(__DIR__) . '/app/core/database.php';
+require dirname(__DIR__) . '/app/models/admin.php';
+
+function readCustomAdminPassword(): string
+{
+    $terminalSettings = '';
+    if (stream_isatty(STDIN)) {
+        if (PHP_OS_FAMILY === 'Windows') {
+            throw new RuntimeException('Для скрытого ввода на Windows запустите эту команду внутри Docker.');
+        }
+        $terminalSettings = trim((string) shell_exec('stty -g'));
+        if (!preg_match('/^[a-f0-9:]+$/iD', $terminalSettings)) {
+            throw new RuntimeException('Не удалось включить скрытый ввод пароля.');
+        }
+        exec('stty -echo', result_code: $status);
+        if ($status !== 0) {
+            throw new RuntimeException('Не удалось включить скрытый ввод пароля.');
+        }
+    }
+
+    try {
+        fwrite(STDERR, 'Новый пароль: ');
+        $entered = fgets(STDIN);
+        fwrite(STDERR, "\nПовторите пароль: ");
+        $confirmed = fgets(STDIN);
+    } finally {
+        if ($terminalSettings !== '') {
+            exec('stty ' . escapeshellarg($terminalSettings));
+        }
+        fwrite(STDERR, PHP_EOL);
+    }
+
+    if ($entered === false || $confirmed === false) {
+        throw new InvalidArgumentException('Введите пароль и повторите его.');
+    }
+    $password = rtrim($entered, "\r\n");
+    if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 6) {
+        throw new InvalidArgumentException('Пароль должен содержать минимум 6 символов.');
+    }
+    if ($password !== rtrim($confirmed, "\r\n")) {
+        throw new InvalidArgumentException('Пароли не совпадают.');
+    }
+    return $password;
+}
+
+try {
+    umask(0077);
+    $directory = storagePath();
+    if (!is_dir($directory) && !mkdir($directory, 0700, true)) {
+        throw new RuntimeException('Cannot create storage directory.');
+    }
+    if (!is_dir($directory . '/media') && !mkdir($directory . '/media', 0700)) {
+        throw new RuntimeException('Cannot create media directory.');
+    }
+    $database = openDatabase(true);
+    initializeDatabase($database);
+    $databaseOnly = in_array('--database-only', $argv, true);
+    if (!$databaseOnly && in_array('--set-password', $argv, true)) {
+        setAdminHash($database, password_hash(readCustomAdminPassword(), PASSWORD_ARGON2ID));
+        echo "Пароль администратора сохранён.\n";
+    } elseif (!$databaseOnly && (getAdminHash($database) === '' || in_array('--rotate-password', $argv, true))) {
+        $password = bin2hex(random_bytes(16));
+        setAdminHash($database, password_hash($password, PASSWORD_DEFAULT));
+        echo "Admin password (store it now): ", $password, PHP_EOL;
+    }
+    echo $databaseOnly ? "Storage ready.\n" : "Storage ready. Open /admin on your server.\n";
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
+}

@@ -1,0 +1,8 @@
+Options -Indexes -MultiViews
+DirectoryIndex disabled
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule "(^|/)\.(?!well-known(?:/|$))" - [F,END]
+RewriteRule ^(?:app|templates|storage|config|tools|bin|docs|dist)(?:/|$) - [F,END,NC]
+RewriteRule ^(?:info\.php|ADMIN-PLAN\.md|DESIGN\.md)$ - [F,END,NC]
+RewriteRule ^(?:admin(?:/.*)?|media/.*|llms\.txt|index\.html)$ index.php [END]

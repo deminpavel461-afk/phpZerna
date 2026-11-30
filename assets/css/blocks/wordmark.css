@@ -1,0 +1,18 @@
+.wordmark {
+    display: inline-flex;
+    inline-size: fit-content;
+    min-block-size: var(--tap-size);
+    align-items: center;
+    color: var(--wordmark-color);
+    text-decoration: none;
+}
+
+.wordmark__name {
+    fill: currentColor;
+    font-family: var(--font-display);
+    font-weight: var(--wordmark-weight);
+}
+
+.wordmark__accent {
+    fill: var(--wordmark-accent);
+}

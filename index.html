@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Кофейня «Зерна» в Санкт-Петербурге. Кофе и выпечка на проспекте Художников, 43/14. Ежедневно с 09:00 до 22:00.">
+    <title>Зерна — кофейня на проспекте Художников</title>
+    <link rel="describedby" href="llms.txt">
+    <meta name="theme-color" content="#2e5040">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/app-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/app-180.png">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <script src="assets/js/modules/section-navigation.js" defer></script>
+    <script src="assets/js/modules/cart.js" defer></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">К содержанию</a>
+    <div class="page">
+        <header class="site-header" data-site-header>
+            <div class="container site-header__inner">
+                <a class="wordmark" href="#top" aria-label="Кофейня «Зёрна», к началу страницы">
+                    <svg width="140" height="40" viewBox="0 0 364 104" aria-hidden="true" focusable="false">
+                        <defs>
+                            <path id="wordmark-bean" fill-rule="evenodd" d="M.2 7C-.8 1.9 3.8-1.7 8.4.7c4.3 2.2 6.9 7.1 5.8 10.2-1.2 3.5-5.6 4.5-9.1 2.4C2.5 11.8.8 9.8.2 7Zm2.5-4.5c.2 4.1 5.5 4.2 5.8 9.4 1.3-3.3-1.4-5.3-3.5-7.1-1-.9-1.8-1.5-2.3-2.3Z"/>
+                            <g id="wordmark-art">
+                                <g transform="translate(1 10)">
+                                    <path class="wordmark__accent" d="M22 53a17 17 0 0 1 34 0Z"/>
+                                    <path fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" d="M6 78V41a33 33 0 0 1 66 0v37Z"/>
+                                    <path fill="none" stroke="currentColor" stroke-width="5" d="M7 53h64M39 54v22"/>
+                                </g>
+                                <text class="wordmark__name" x="224" y="83" text-anchor="middle" font-size="91" letter-spacing="-4">Зерна</text>
+                                <use class="wordmark__accent" href="#wordmark-bean" transform="translate(156 20) rotate(-16 7 7)"/>
+                                <use class="wordmark__accent" href="#wordmark-bean" transform="translate(177 20) rotate(15 7 7)"/>
+                            </g>
+                        </defs>
+                        <use href="#wordmark-art"/>
+                    </svg>
+                </a>
+                <nav class="site-header__nav" aria-label="Разделы лендинга" data-section-nav>
+                    <a href="#menu">Меню</a>
+                    <a href="#benefits">Почему у нас</a>
+                    <a href="#atmosphere">Атмосфера</a>
+                    <a href="#reviews">Отзывы</a>
+                    <a href="#visit">Контакты</a>
+                    <a class="site-header__reservation" href="#order">Бронь</a>
+                </nav>
+                <div class="site-header__actions">
+                    <a class="button site-header__book" href="#order">Заказать столик <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                    <button class="button button--light site-header__cart" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart">
+                        Корзина <span class="site-header__count" data-cart-count>0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main" tabindex="-1">
+            <section class="hero" aria-labelledby="hero-title">
+                <div class="container hero__inner">
+                    <div class="hero__copy">
+                        <p class="section-label">Санкт-Петербург · Художников 43/14</p>
+                        <h1 class="hero__title" id="hero-title">Кофе, ради которого остаются</h1>
+                        <p class="hero__description">Печной круассан, кофе за 2 минуты и розетка у каждого столика. Забирайте с собой или оставайтесь работать.</p>
+                        <div class="actions">
+                            <a class="button button--light button--animated" href="#menu">Посмотреть меню <img src="assets/icons/arrow-down.svg" alt="" width="18" height="18"></a>
+                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                        </div>
+                    </div>
+                    <img class="hero__image" src="assets/images/hero-625w.webp" srcset="assets/images/hero-625w.webp 625w, assets/images/hero.webp 1250w" sizes="(max-width: 54rem) 91vw, (max-width: 90rem) 43vw, 610px" alt="Кофе и круассан на столике у окна кофейни" width="1250" height="1042" fetchpriority="high">
+                </div>
+            </section>
+
+            <section class="benefits section" id="benefits" aria-labelledby="benefits-title">
+                <div class="container">
+                    <h2 class="section-title" id="benefits-title">Почему у нас</h2>
+                    <ul class="benefits__grid">
+                        <li class="benefits__item">
+                            <span class="benefits__icon"><img src="assets/icons/flame.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title">Обжарка каждую неделю</h3>
+                            <p>Зерно не лежит на складе, вкус всегда яркий.</p>
+                        </li>
+                        <li class="benefits__item">
+                            <span class="benefits__icon"><img src="assets/icons/croissant.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title">Выпечка из своей печи</h3>
+                            <p>Круассаны и десерты печём с утра, к 8:00 всё свежее.</p>
+                        </li>
+                        <li class="benefits__item">
+                            <span class="benefits__icon"><img src="assets/icons/laptop.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title">Комфорт для работы</h3>
+                            <p>Тихо, розетки, большие столы и Wi‑Fi.</p>
+                        </li>
+                        <li class="benefits__item">
+                            <span class="benefits__icon"><img src="assets/icons/zap.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title">Кофе за 2 минуты</h3>
+                            <p>Без очередей, даже в утренний час пик.</p>
+                        </li>
+                        <li class="benefits__item">
+                            <span class="benefits__icon"><img src="assets/icons/coffee.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title">Каждый 5‑й кофе — бесплатно</h3>
+                            <p>Карта лояльности без приложения.</p>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="menu section" id="menu" aria-labelledby="menu-title">
+                <div class="container menu__panel">
+                    <h2 class="section-title" id="menu-title">Что у нас сегодня</h2>
+                    <p class="section-copy">Кофе, выпечка и десерты</p>
+                    <fieldset class="menu__filters">
+                        <legend class="visually-hidden">Категория меню</legend>
+                        <input class="menu__filter-input visually-hidden" type="radio" name="menu-category" id="menu-all" value="all" checked>
+                        <label class="menu__filter" for="menu-all">Все</label>
+                        <input class="menu__filter-input visually-hidden" type="radio" name="menu-category" id="menu-coffee" value="coffee">
+                        <label class="menu__filter" for="menu-coffee">Кофе</label>
+                        <input class="menu__filter-input visually-hidden" type="radio" name="menu-category" id="menu-bakery" value="bakery">
+                        <label class="menu__filter" for="menu-bakery">Выпечка</label>
+                        <input class="menu__filter-input visually-hidden" type="radio" name="menu-category" id="menu-desserts" value="desserts">
+                        <label class="menu__filter" for="menu-desserts">Десерты</label>
+                    </fieldset>
+                    <ul class="menu__grid">
+                        <li class="menu__item card-motion menu__item--coffee" data-product="cappuccino">
+                            <div class="menu__photo">
+                                <img class="menu__image" src="assets/images/cappuccino-full-380w.webp" srcset="assets/images/cappuccino-full-380w.webp 380w, assets/images/cappuccino-full.webp 760w" sizes="(max-width: 42rem) 52vw, (max-width: 90rem) 17vw, 245px" alt="" width="760" height="654" loading="lazy">
+                                <span class="menu__steam" aria-hidden="true"><span></span><span></span><span></span></span>
+                            </div>
+                            <div class="menu__item-copy">
+                                <p class="menu__category">Кофе</p>
+                                <h3 class="menu__name" data-product-name>Капучино</h3>
+                                <label class="menu__volume">Объём
+                                    <select data-product-volume>
+                                        <option value="200" data-price="260">200 мл</option>
+                                        <option value="300" data-price="310">300 мл</option>
+                                        <option value="400" data-price="360">400 мл</option>
+                                    </select>
+                                </label>
+                                <div class="menu__purchase">
+                                    <p class="menu__price" data-product-price aria-live="polite">260 ₽</p>
+                                    <div class="menu__quantity">
+                                        <button class="button button--light menu__step" type="button" data-cart-subtract aria-label="Уменьшить количество: капучино" hidden>−</button>
+                                        <span data-product-quantity hidden></span>
+                                        <button class="button menu__step" type="button" data-cart-add aria-label="Добавить капучино в корзину">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="menu__item card-motion menu__item--bakery" data-product="croissant">
+                            <img class="menu__image" src="assets/images/croissant-full-380w.webp" srcset="assets/images/croissant-full-380w.webp 380w, assets/images/croissant-full.webp 760w" sizes="(max-width: 42rem) 52vw, (max-width: 90rem) 17vw, 245px" alt="" width="760" height="654" loading="lazy">
+                            <div class="menu__item-copy">
+                                <p class="menu__category">Выпечка</p>
+                                <h3 class="menu__name" data-product-name>Миндальный круассан</h3>
+                                <div class="menu__purchase">
+                                    <p class="menu__price" data-product-price="290">290 ₽</p>
+                                    <div class="menu__quantity">
+                                        <button class="button button--light menu__step" type="button" data-cart-subtract aria-label="Уменьшить количество: миндальный круассан" hidden>−</button>
+                                        <span data-product-quantity hidden></span>
+                                        <button class="button menu__step" type="button" data-cart-add aria-label="Добавить миндальный круассан в корзину">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="menu__item card-motion menu__item--desserts" data-product="syrniki">
+                            <img class="menu__image" src="assets/images/syrniki-full-380w.webp" srcset="assets/images/syrniki-full-380w.webp 380w, assets/images/syrniki-full.webp 760w" sizes="(max-width: 42rem) 52vw, (max-width: 90rem) 17vw, 245px" alt="" width="760" height="654" loading="lazy">
+                            <div class="menu__item-copy">
+                                <p class="menu__category">Десерты</p>
+                                <h3 class="menu__name" data-product-name>Сырники</h3>
+                                <div class="menu__purchase">
+                                    <p class="menu__price" data-product-price="390">390 ₽</p>
+                                    <div class="menu__quantity">
+                                        <button class="button button--light menu__step" type="button" data-cart-subtract aria-label="Уменьшить количество: сырники" hidden>−</button>
+                                        <span data-product-quantity hidden></span>
+                                        <button class="button menu__step" type="button" data-cart-add aria-label="Добавить сырники в корзину">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="menu__footer">
+                        <p>Позиции и цены приведены для примера.<span class="menu__feedback" data-cart-feedback role="status"></span></p>
+                        <div class="actions">
+                            <button class="button button--light" type="button" disabled aria-describedby="phone-note">Позвонить <img src="assets/icons/phone.svg" alt="" width="18" height="18"></button>
+                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="coffee-process section" aria-labelledby="process-title">
+                <div class="container coffee-process__panel">
+                    <div class="coffee-process__copy">
+                        <p class="section-label">Как мы готовим кофе</p>
+                        <h2 class="section-title" id="process-title">От зерна до чашки за одну обжарку</h2>
+                        <p class="section-copy">Обжариваем зёрна раз в неделю. От выбора зерна и помола до настройки кофемашины — каждый этап влияет на вкус в чашке.</p>
+                        <ul class="coffee-process__steps">
+                            <li><img src="assets/icons/sprout.svg" alt="" width="30" height="30"> Зерно</li>
+                            <li><img src="assets/icons/flame.svg" alt="" width="30" height="30"> Обжарка</li>
+                            <li><img src="assets/icons/coffee.svg" alt="" width="30" height="30"> Чашка кофе</li>
+                        </ul>
+                    </div>
+                    <img class="coffee-process__image" src="assets/images/roast-zerna-630w.webp" srcset="assets/images/roast-zerna-630w.webp 630w, assets/images/roast-zerna.webp 1260w" sizes="(max-width: 51rem) 91vw, (max-width: 90rem) 46vw, 632px" alt="Пачка кофе «Зёрна» с логотипом в виде арочного окна рядом с ростером и обжаренными зёрнами" width="1260" height="840" loading="lazy">
+                </div>
+            </section>
+
+            <section class="atmosphere section" id="atmosphere" aria-labelledby="atmosphere-title">
+                <div class="container">
+                    <h2 class="section-title" id="atmosphere-title">Место, куда возвращаются</h2>
+                    <p class="section-copy">Загляните за кофе, устройтесь с ноутбуком или выберите что-нибудь к чашке у витрины.</p>
+                    <div class="atmosphere__grid">
+                        <figure tabindex="0" class="atmosphere__tile card-motion atmosphere__tile--interior">
+                            <img src="assets/images/interior-420w.webp" srcset="assets/images/interior-420w.webp 420w, assets/images/interior.webp 840w" sizes="(max-width: 46rem) 91vw, (max-width: 90rem) 52vw, 735px" alt="" width="840" height="416" loading="lazy">
+                            <figcaption>Зал</figcaption>
+                        </figure>
+                        <figure tabindex="0" class="atmosphere__tile card-motion atmosphere__tile--barista">
+                            <img src="assets/images/barista-420w.webp" srcset="assets/images/barista-420w.webp 420w, assets/images/barista.webp 840w" sizes="(max-width: 46rem) 44vw, (max-width: 90rem) 27vw, 360px" alt="" width="840" height="416" loading="lazy">
+                            <figcaption>Бариста</figcaption>
+                        </figure>
+                        <figure tabindex="0" class="atmosphere__tile card-motion atmosphere__tile--display">
+                            <img src="assets/images/display-420w.webp" srcset="assets/images/display-420w.webp 420w, assets/images/display.webp 840w" sizes="(max-width: 46rem) 44vw, (max-width: 90rem) 27vw, 360px" alt="" width="840" height="416" loading="lazy">
+                            <figcaption>Витрина</figcaption>
+                        </figure>
+                        <figure tabindex="0" class="atmosphere__tile card-motion atmosphere__tile--guests">
+                            <img src="assets/images/guests-420w.webp" srcset="assets/images/guests-420w.webp 420w, assets/images/guests.webp 840w" sizes="(max-width: 46rem) 91vw, (max-width: 90rem) 52vw, 735px" alt="" width="840" height="416" loading="lazy">
+                            <figcaption>Гости с ноутбуками</figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </section>
+
+            <section class="reviews section" id="reviews" aria-labelledby="reviews-title">
+                <div class="container">
+                    <div class="reviews__header">
+                        <div>
+                            <h2 class="section-title" id="reviews-title">Отзывы гостей</h2>
+                            <p class="section-copy">Примеры для макета. Авторы вымышлены, портреты иллюстративные.</p>
+                        </div>
+                        <ul class="reviews__sources" aria-label="Площадки с отзывами">
+                            <li><img src="assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>Яндекс Карты</strong><small>Рейтинг уточняется</small></span></li>
+                            <li><img src="assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>2ГИС</strong><small>Рейтинг уточняется</small></span></li>
+                        </ul>
+                    </div>
+                    <div class="reviews__grid">
+                        <article class="reviews__card card-motion" tabindex="0">
+                            <div class="reviews__author">
+                                <img class="reviews__portrait" src="assets/images/review-alexey-62w.webp" srcset="assets/images/review-alexey-62w.webp 62w, assets/images/review-alexey-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
+                                <p><strong>Алексей</strong><span>Кофе с собой</span></p>
+                            </div>
+                            <h3 class="reviews__title"><img src="assets/icons/quote.svg" alt="" width="18" height="18"> Капучино по дороге</h3>
+                            <blockquote>«Зашёл за капучино по дороге на работу. Попросил сделать напиток с собой и без сиропа. Забрал стакан и продолжил путь до метро.»</blockquote>
+                            <p class="reviews__example">Пример отзыва</p>
+                        </article>
+                        <article class="reviews__card card-motion" tabindex="0">
+                            <div class="reviews__author">
+                                <img class="reviews__portrait" src="assets/images/review-marina-62w.webp" srcset="assets/images/review-marina-62w.webp 62w, assets/images/review-marina-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
+                                <p><strong>Марина</strong><span>Выпечка</span></p>
+                            </div>
+                            <h3 class="reviews__title"><img src="assets/icons/quote.svg" alt="" width="18" height="18"> Завтрак у окна</h3>
+                            <blockquote>«Взяла кофе и миндальный круассан. У круассана хрустящая корочка, а внутри мягкая миндальная начинка. Села у окна и спокойно позавтракала перед прогулкой.»</blockquote>
+                            <p class="reviews__example">Пример отзыва</p>
+                        </article>
+                        <article class="reviews__card card-motion" tabindex="0">
+                            <div class="reviews__author">
+                                <img class="reviews__portrait" src="assets/images/review-anna-62w.webp" srcset="assets/images/review-anna-62w.webp 62w, assets/images/review-anna-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
+                                <p><strong>Анна</strong><span>Работа в кофейне</span></p>
+                            </div>
+                            <h3 class="reviews__title"><img src="assets/icons/quote.svg" alt="" width="18" height="18"> Столик для ноутбука</h3>
+                            <blockquote>«Зашла с ноутбуком между встречами. Выбрала столик у розетки, подключилась к Wi‑Fi и разобрала почту за чашкой фильтра. В зале было тихо.»</blockquote>
+                            <p class="reviews__example">Пример отзыва</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="visit section" id="visit" aria-labelledby="visit-title">
+                <div class="container visit__inner">
+                    <div>
+                        <h2 class="section-title" id="visit-title">Ждём вас в гости!</h2>
+                        <address class="visit__details">
+                            <p><img src="assets/icons/map-pin.svg" alt="" width="23" height="23"> <span>Санкт-Петербург, проспект Художников, 43/14</span></p>
+                            <p><img src="assets/icons/timer.svg" alt="" width="23" height="23"> <span>Ежедневно с <time datetime="09:00">09:00</time> до <time datetime="22:00">22:00</time></span></p>
+                            <p><img src="assets/icons/signpost.svg" alt="" width="23" height="23"> <span>Ориентир — Сиреневый бульвар</span></p>
+                        </address>
+                        <div class="actions">
+                            <button class="button button--light" type="button" disabled aria-describedby="phone-note">Позвонить <img src="assets/icons/phone.svg" alt="" width="18" height="18"></button>
+                            <a class="button button--light button--animated" href="https://yandex.ru/maps/2/saint-petersburg/?mode=routes&amp;rtext=~60.053516%2C30.358852&amp;rtt=pd">Построить маршрут <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                        </div>
+                        <p class="visit__note" id="phone-note">Номер телефона уточняется.</p>
+                    </div>
+                    <a class="visit__map-link" href="https://yandex.ru/maps/2/saint-petersburg/?mode=routes&amp;rtext=~60.053516%2C30.358852&amp;rtt=pd" aria-label="Построить маршрут в Яндекс Картах">
+                        <img src="assets/images/neighborhood-739w.webp" srcset="assets/images/neighborhood-739w.webp 739w, assets/images/neighborhood.webp 1478w" sizes="(max-width: 52rem) 91vw, (max-width: 90rem) 47vw, 660px" alt="Схема расположения кофейни у проспекта Художников и Сиреневого бульвара" width="1478" height="852" loading="lazy">
+                    </a>
+                </div>
+            </section>
+
+            <section class="order section" id="order" aria-labelledby="order-title">
+                <div class="container order__panel">
+                    <div class="order__copy">
+                        <h2 class="section-title" id="order-title">Как вам удобно?</h2>
+                        <p class="section-copy">Выберите дату, время и количество гостей, чтобы забронировать столик.</p>
+                        <img src="assets/icons/coffee.svg" alt="" width="44" height="44">
+                        <p class="order__hours">Ежедневно 09:00–22:00</p>
+                    </div>
+                    <form class="order-form" data-demo-form aria-describedby="order-note">
+                        <fieldset class="order-form__fieldset">
+                            <legend class="order-form__legend">Бронь столика</legend>
+                            <div class="order-form__fields">
+                                <label class="order-form__field" for="order-name">Имя
+                                    <input type="text" id="order-name" autocomplete="name" placeholder="Как к вам обращаться">
+                                </label>
+                                <label class="order-form__field" for="order-phone">Телефон
+                                    <input type="tel" id="order-phone" autocomplete="tel" placeholder="+7 (___) ___-__-__">
+                                </label>
+                                <label class="order-form__field" for="reservation-date">Дата и время <input type="datetime-local" id="reservation-date"></label>
+                                <label class="order-form__field" for="reservation-count">Количество гостей <input type="number" id="reservation-count" min="1" step="1" inputmode="numeric" placeholder="Укажите число гостей"></label>
+                            </div>
+                            <label class="order-form__field" for="order-comment">Комментарий
+                                <textarea id="order-comment" rows="2" placeholder="Необязательно"></textarea>
+                            </label>
+                        </fieldset>
+                        <div class="order-form__footer">
+                            <p id="order-note">Демонстрационная форма. Отправка будет доступна после подключения приёма заявок.</p>
+                            <button class="button button--animated" type="button" disabled>Отправить заявку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer dark-mode">
+            <div class="container site-footer__inner">
+                <a class="wordmark" href="#top" aria-label="Кофейня «Зёрна», к началу страницы">
+                    <svg width="140" height="40" viewBox="0 0 364 104" aria-hidden="true" focusable="false">
+                        <use href="#wordmark-art"/>
+                    </svg>
+                </a>
+                <nav class="site-footer__nav" aria-label="Ссылки внизу страницы">
+                    <a href="#menu">Меню</a>
+                    <a href="#visit">Контакты</a>
+                </nav>
+            </div>
+        </footer>
+        <dialog class="cart" id="cart" data-cart aria-labelledby="cart-title">
+            <div class="cart__content">
+                <header class="cart__header">
+                    <h2 id="cart-title">Корзина</h2>
+                    <button class="button button--light cart__close" type="button" data-cart-close autofocus>Закрыть</button>
+                </header>
+                <div data-cart-empty>
+                    <p>Корзина пуста.</p>
+                    <a class="button button--light" href="#menu" data-cart-menu>Перейти к меню</a>
+                </div>
+                <div data-cart-filled hidden>
+                    <ul class="cart__items" data-cart-items></ul>
+                    <p class="cart__total" aria-live="polite">Сумма позиций <strong data-cart-total>0 ₽</strong></p>
+                    <form class="cart__form" data-demo-form aria-describedby="cart-note">
+                        <fieldset class="cart__methods">
+                            <legend>Как получить заказ</legend>
+                            <label><input type="radio" name="cart-method" value="preorder" checked> Предзаказ</label>
+                            <label><input type="radio" name="cart-method" value="delivery"> Доставка</label>
+                        </fieldset>
+                        <div class="order-form__fields">
+                            <label class="order-form__field">Имя <input type="text" autocomplete="name" placeholder="Как к вам обращаться"></label>
+                            <label class="order-form__field">Телефон <input type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"></label>
+                            <label class="order-form__field" data-cart-field="preorder">Дата самовывоза <input type="date"></label>
+                            <label class="order-form__field" data-cart-field="preorder">Время самовывоза <input type="time"></label>
+                            <label class="order-form__field order-form__field--wide" data-cart-field="delivery" hidden>Адрес доставки
+                                <input type="text" autocomplete="street-address" placeholder="Улица, дом, квартира" disabled>
+                            </label>
+                            <label class="order-form__field order-form__field--wide">Комментарий <textarea rows="2" placeholder="Необязательно"></textarea></label>
+                        </div>
+                        <div class="order-form__footer">
+                            <p id="cart-note">Демонстрационная корзина. Отправка будет доступна после подключения приёма заказов.</p>
+                            <button class="button" type="button" disabled>Отправить заказ</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </dialog>
+        <template data-cart-row>
+            <li class="cart__row">
+                <div><strong data-cart-name></strong><span class="cart__unit" data-cart-unit></span></div>
+                <div class="cart__quantity">
+                    <button class="button button--light" type="button" data-cart-step="-1">−</button>
+                    <span data-cart-quantity></span>
+                    <button class="button button--light" type="button" data-cart-step="1">+</button>
+                </div>
+                <strong class="cart__subtotal" data-cart-subtotal></strong>
+            </li>
+        </template>
+    </div>
+</body>
+</html>

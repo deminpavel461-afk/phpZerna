@@ -1,0 +1,92 @@
+.button {
+    display: inline-flex;
+    min-block-size: var(--button-height);
+    max-inline-size: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-5);
+    border: var(--stroke) solid transparent;
+    border-radius: var(--radius-button);
+    background-color: var(--button-bg);
+    background-image: var(--button-gradient);
+    color: var(--button-text);
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button img {
+    flex: none;
+}
+
+.button:hover {
+    background-color: var(--button-hover-bg);
+}
+
+.button:active {
+    background-color: var(--button-active-bg);
+}
+
+.button--light {
+    border-color: var(--line);
+    background: var(--button-light-bg);
+    color: var(--button-light-text);
+}
+
+.button--light:hover {
+    background: var(--button-light-hover-bg);
+}
+
+.button--light:active {
+    background: var(--button-light-active-bg);
+}
+
+.button:disabled {
+    border-color: var(--line);
+    background: var(--button-disabled-bg);
+    color: var(--button-disabled-text);
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .button {
+        transition: background-color var(--motion-fast) ease,
+            color var(--motion-fast) ease, border-color var(--motion-fast) ease,
+            transform var(--motion-fast) ease;
+    }
+
+    .button img:is([src$="arrow-diagonal.svg"], [src$="arrow-down.svg"]) {
+        transition: transform var(--motion-fast) ease;
+    }
+
+    .button:where(:not(:disabled)):is(:hover, :focus-visible) img[src$="arrow-diagonal.svg"] {
+        transform: translate(var(--button-arrow-shift), calc(var(--button-arrow-shift) * -1));
+    }
+
+    .button--animated:not(:disabled, :active):is(:hover, :focus-visible) {
+        transform: translateY(calc(-1 * var(--button-animated-lift)));
+    }
+
+    .button--animated:is(:hover, :focus-visible) img[src$="arrow-down.svg"] {
+        transform: translateY(var(--button-animated-arrow-shift));
+    }
+
+    .button--animated:is(:hover, :focus-visible) img[src$="arrow-diagonal.svg"] {
+        transform: translate(var(--button-animated-arrow-shift), calc(-1 * var(--button-animated-arrow-shift)));
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .button:hover img[src$="phone.svg"] {
+        animation: phone-ring var(--button-phone-ring-duration) ease-in-out;
+    }
+}
+
+@keyframes phone-ring {
+    0%, 100% { transform: rotate(0); }
+    20%, 60% { transform: rotate(var(--button-phone-ring-angle)); }
+    40%, 80% { transform: rotate(calc(-1 * var(--button-phone-ring-angle))); }
+}

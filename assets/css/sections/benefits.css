@@ -1,0 +1,58 @@
+.benefits__grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin-block-start: var(--space-7);
+    list-style: none;
+}
+
+.benefits__item {
+    min-inline-size: 0;
+}
+
+.benefits__item + .benefits__item {
+    padding-inline-start: var(--space-4);
+    border-inline-start: var(--stroke) solid var(--line);
+}
+
+.benefits__icon {
+    display: grid;
+    inline-size: 3.3125rem;
+    block-size: 3.3125rem;
+    place-items: center;
+    margin-block-end: var(--space-3);
+    border-radius: var(--radius-round);
+    background: var(--benefits-icon-bg);
+}
+
+.benefits__title {
+    min-block-size: 2.45em;
+    font-size: var(--type-lg);
+    font-weight: var(--weight-strong);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.benefits__item p {
+    margin-block-start: var(--space-2);
+    color: var(--subtle);
+    font-size: var(--type-sm);
+}
+
+@media (max-width: 61rem) {
+    .benefits__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .benefits__item + .benefits__item {
+        padding-inline-start: 0;
+        border-inline-start: 0;
+    }
+}
+
+@media (max-width: 37rem) {
+    .benefits__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-5) var(--space-4);
+    }
+}

@@ -1,0 +1,31 @@
+.menu__groups,
+.menu__family {
+    display: grid;
+    gap: var(--space-7);
+}
+
+.menu__groups {
+    margin-block: var(--space-7);
+}
+
+.menu__group-title {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--type-card);
+    overflow-wrap: anywhere;
+}
+
+.menu__group .menu__grid {
+    inline-size: 100%;
+    margin: 0;
+}
+
+.menu__panel--managed:has(.menu__filter-input:checked) .menu__group .menu__item {
+    grid-column: auto;
+}
+
+.menu__panel:has(#menu-coffee:checked) .menu__family:not(.menu__family--coffee),
+.menu__panel:has(#menu-bakery:checked) .menu__family:not(.menu__family--bakery),
+.menu__panel:has(#menu-desserts:checked) .menu__family:not(.menu__family--desserts) {
+    display: none;
+}

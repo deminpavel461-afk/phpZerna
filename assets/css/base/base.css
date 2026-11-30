@@ -1,0 +1,105 @@
+html {
+    scroll-padding-block-start: calc(var(--sticky-header-height, 0px) + var(--space-4));
+}
+
+body {
+    background: var(--page-edge);
+    color: var(--ink);
+    font: var(--weight-medium) var(--type-md) / var(--leading-body) var(--font-body);
+}
+
+:focus-visible {
+    outline: var(--focus-width) solid var(--outline);
+    outline-offset: var(--space-1);
+}
+
+.page {
+    max-inline-size: calc(var(--page-width) - var(--page-margin) * 2);
+    margin: var(--page-margin) auto;
+    border-radius: var(--radius-panel);
+    overflow: clip;
+    background: var(--page-bg);
+}
+
+.container {
+    inline-size: min(100% - var(--container-gutter) * 2, var(--container-width));
+    margin-inline: auto;
+}
+
+.section {
+    padding-block: var(--section-space);
+}
+
+.section-title {
+    font: var(--weight-display) var(--type-section) / var(--leading-display) var(--font-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+}
+
+.section-label {
+    color: var(--green-dark);
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+}
+
+.section-copy {
+    margin-block-start: var(--space-3);
+    color: var(--subtle);
+    font-size: var(--type-lg);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.skip-link {
+    position: fixed;
+    z-index: 5;
+    inset: var(--space-3) auto auto var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-small);
+    background: var(--paper);
+    transform: translateY(calc(-100% - var(--space-5)));
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .section-title,
+        .section-copy,
+        .section-label {
+            animation: text-reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 90%;
+        }
+    }
+}
+
+@keyframes text-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(var(--text-reveal-offset));
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

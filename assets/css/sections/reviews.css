@@ -1,0 +1,101 @@
+.reviews {
+    background: var(--reviews-bg);
+}
+
+.reviews__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-5);
+    margin-block-end: var(--space-6);
+}
+
+.reviews__sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+}
+
+.reviews__sources li {
+    display: flex;
+    min-inline-size: 10.5rem;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-button);
+    background: var(--reviews-card-bg);
+}
+
+.reviews__sources small {
+    display: block;
+    color: var(--subtle);
+    font-size: var(--type-xs);
+}
+
+.reviews__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.reviews__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: clamp(var(--space-4), 2vw, var(--space-6));
+    border: var(--stroke) solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--reviews-card-bg);
+}
+
+.reviews__author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.reviews__portrait {
+    flex: none;
+    border-radius: var(--radius-round);
+    object-fit: cover;
+}
+
+.reviews__author strong,
+.reviews__author span {
+    display: block;
+}
+
+.reviews__author span,
+.reviews__example {
+    color: var(--green-dark);
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
+}
+
+.reviews__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font: var(--weight-display) var(--type-card) / 1.15 var(--font-display);
+}
+
+.reviews__title img {
+    flex: none;
+}
+
+.reviews__card blockquote {
+    color: var(--subtle);
+    font-size: var(--type-sm);
+}
+
+.reviews__example {
+    margin-block-start: auto;
+}
+
+@media (max-width: 54rem) {
+    .reviews__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

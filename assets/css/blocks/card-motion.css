@@ -1,0 +1,18 @@
+@media (prefers-reduced-motion: no-preference) {
+    .card-motion {
+        transition: translate var(--card-motion-duration) ease,
+            box-shadow var(--card-motion-duration) ease;
+    }
+
+    .card-motion:is(:focus-visible, :focus-within) {
+        translate: 0 var(--card-motion-lift);
+        box-shadow: var(--card-motion-shadow);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .card-motion:hover {
+        translate: 0 var(--card-motion-lift);
+        box-shadow: var(--card-motion-shadow);
+    }
+}

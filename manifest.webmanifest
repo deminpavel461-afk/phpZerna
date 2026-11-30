@@ -1,0 +1,16 @@
+{
+    "id": "./",
+    "name": "Зерна — кофейня",
+    "short_name": "Зерна",
+    "lang": "ru",
+    "description": "Меню и часы работы кофейни «Зерна» на проспекте Художников в Санкт-Петербурге.",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#f6f0e3",
+    "theme_color": "#2e5040",
+    "icons": [
+        { "src": "assets/icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "assets/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    ]
+}
