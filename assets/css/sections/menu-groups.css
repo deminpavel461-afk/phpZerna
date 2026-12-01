@@ -16,6 +16,7 @@
 }
 
 .menu__group .menu__grid {
+    grid-template-columns: repeat(auto-fill, min(100%, var(--menu-group-card-width)));
     inline-size: 100%;
     margin: 0;
 }

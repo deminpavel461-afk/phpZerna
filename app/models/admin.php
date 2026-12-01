@@ -14,6 +14,13 @@ function setAdminHash(PDO $database, string $hash): void
     $database->exec('DELETE FROM login_limits');
 }
 
+function changeAdminHash(PDO $database, string $previousHash, string $newHash): bool
+{
+    $statement = $database->prepare('UPDATE admin_account SET password_hash = ? WHERE id = 1 AND password_hash = ?');
+    $statement->execute([$newHash, $previousHash]);
+    return $statement->rowCount() === 1;
+}
+
 function reserveLoginAttempt(PDO $database, string $client, int $now): bool
 {
     $database->prepare('DELETE FROM login_limits WHERE expires <= ?')->execute([$now]);

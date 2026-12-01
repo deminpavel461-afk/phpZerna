@@ -52,16 +52,16 @@ function preparePublicImage(string $source): array
     if (!$fullSize) {
         return [];
     }
-    $image = ['src' => $source, 'width' => $fullSize[0], 'height' => $fullSize[1], 'srcset' => ''];
+    $image = ['src' => '/' . $source, 'width' => $fullSize[0], 'height' => $fullSize[1], 'srcset' => ''];
     $smallSize = is_file($root . $small) ? getimagesize($root . $small) : false;
     if ($smallSize && $smallSize[0] < $fullSize[0]) {
-        $image['src'] = $small;
-        $image['srcset'] = $small . ' ' . $smallSize[0] . 'w, ' . $source . ' ' . $fullSize[0] . 'w';
+        $image['src'] = '/' . $small;
+        $image['srcset'] = '/' . $small . ' ' . $smallSize[0] . 'w, /' . $source . ' ' . $fullSize[0] . 'w';
     }
     return $image;
 }
 
-function showLanding(PDO $database): void
+function showLanding(PDO $database, ?string $editorCsrf = null): void
 {
     $database->beginTransaction();
     $contacts = getContacts($database);
@@ -70,6 +70,7 @@ function showLanding(PDO $database): void
     $subcategories = getMenuSubcategories($database);
     $catalog = getItems($database, 'catalog', true);
     $variants = getVariants($database);
+    $copy = getLandingCopy($database);
     $database->commit();
     $address = $contacts['city'] . ', ' . $contacts['street'];
     $description = 'Кофейня «Зерна». Кофе и выпечка. ' . $address . '. ' . $hours . '.';
@@ -94,10 +95,24 @@ function showLanding(PDO $database): void
             $menuGroups[$category] = $groups;
         }
     }
-    header('Cache-Control: no-cache');
+    $editor = $editorCsrf !== null;
+    if (!$editor) {
+        header('Cache-Control: no-cache');
+    }
+    $fields = require dirname(__DIR__) . '/landing-copy.php';
+    $landingText = static function (string $key) use ($copy, $fields, $editor): string {
+        $field = $fields[$key];
+        $text = escape($copy['overrides'][$key] ?? $field['default']);
+        if (!$editor) {
+            return $text;
+        }
+        return '<span data-landing-text="' . escape($key) . '" data-default="' . escape($field['default'])
+            . '" data-limit="' . escape($field['limit']) . '" data-label="' . escape($field['label']) . '">' . $text . '</span>';
+    };
     render('landing', compact('contacts', 'hours', 'address', 'description', 'phone', 'phoneHref', 'mapImage') + [
         'menuGroups' => $menuGroups, 'catalogItems' => $items['catalog'] ?? [],
         'menuCategories' => $menuCategories, 'catalogCategories' => itemCategories('catalog'),
+        'landingText' => $landingText, 'editor' => $editor, 'editorCsrf' => $editorCsrf, 'editorRevision' => $copy['revision'],
     ]);
 }
 

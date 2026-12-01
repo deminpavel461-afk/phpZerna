@@ -27,7 +27,7 @@
         </div>
         <?php if (isset($section)): ?>
             <nav class="admin__nav" aria-label="Разделы админ-панели">
-                <?php foreach (['menu' => 'Меню', 'contacts' => 'Контакты и график'] as $key => $label): ?>
+                <?php foreach (['menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга', 'password' => 'Пароль'] as $key => $label): ?>
                     <a href="/admin/<?= escape($key) ?>" <?= $section === $key ? 'aria-current="page"' : '' ?>><?= escape($label) ?></a>
                 <?php endforeach; ?>
             </nav>

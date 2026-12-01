@@ -5,18 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="<?= escape($description) ?>">
     <title>Зерна — кофейня · <?= escape($contacts['short_address']) ?></title>
-    <link rel="describedby" href="llms.txt">
+    <link rel="describedby" href="/llms.txt">
     <meta name="theme-color" content="#2e5040">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/app-192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/app-180.png">
-    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/app-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/app-180.png">
+    <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/sections/menu-groups.css')) ?>">
-    <script src="assets/js/modules/section-navigation.js" defer></script>
-    <script src="assets/js/modules/cart.js" defer></script>
+    <?php if ($editor): ?>
+        <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/blocks/landing-editor.css')) ?>">
+        <script src="<?= escape(versionedAsset('/assets/js/modules/landing-editor.js')) ?>" defer></script>
+    <?php else: ?>
+        <script src="/assets/js/modules/section-navigation.js" defer></script>
+        <script src="/assets/js/modules/cart.js" defer></script>
+    <?php endif; ?>
 </head>
-<body id="top">
+<body id="top"<?= $editor ? ' class="landing-edit-mode"' : '' ?>>
     <a class="skip-link" href="#main">К содержанию</a>
+    <?php if ($editor): ?>
+        <?php render('admin/landing-editor', compact('editorCsrf', 'editorRevision')); ?>
+    <?php endif; ?>
     <div class="page">
         <header class="site-header" data-site-header>
             <div class="container site-header__inner">
@@ -48,7 +56,7 @@
                     <a class="site-header__reservation" href="#order">Бронь</a>
                 </nav>
                 <div class="site-header__actions">
-                    <a class="button site-header__book" href="#order">Заказать столик <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                    <a class="button site-header__book" href="#order">Заказать столик <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
                     <button class="button button--light site-header__cart" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart">
                         Корзина <span class="site-header__count" data-cart-count>0</span>
                     </button>
@@ -61,45 +69,45 @@
                 <div class="container hero__inner">
                     <div class="hero__copy">
                         <p class="section-label"><?= escape($contacts['city']) ?> · <?= escape($contacts['short_address']) ?></p>
-                        <h1 class="hero__title" id="hero-title">Кофе, ради которого остаются</h1>
-                        <p class="hero__description">Печной круассан, кофе за 2 минуты и розетка у каждого столика. Забирайте с собой или оставайтесь работать.</p>
+                        <h1 class="hero__title" id="hero-title"><?= $landingText('hero.title') ?></h1>
+                        <p class="hero__description"><?= $landingText('hero.description') ?></p>
                         <div class="actions">
-                            <a class="button button--light button--animated" href="#menu">Посмотреть меню <img src="assets/icons/arrow-down.svg" alt="" width="18" height="18"></a>
-                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                            <a class="button button--light button--animated" href="#menu">Посмотреть меню <img src="/assets/icons/arrow-down.svg" alt="" width="18" height="18"></a>
+                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
                         </div>
                     </div>
-                    <img class="hero__image" src="assets/images/hero-625w.webp" srcset="assets/images/hero-625w.webp 625w, assets/images/hero.webp 1250w" sizes="(max-width: 54rem) 91vw, (max-width: 90rem) 43vw, 610px" alt="Кофе и круассан на столике у окна кофейни" width="1250" height="1042" fetchpriority="high">
+                    <img class="hero__image" src="/assets/images/hero-625w.webp" srcset="/assets/images/hero-625w.webp 625w, /assets/images/hero.webp 1250w" sizes="(max-width: 54rem) 91vw, (max-width: 90rem) 43vw, 610px" alt="Кофе и круассан на столике у окна кофейни" width="1250" height="1042" fetchpriority="high">
                 </div>
             </section>
 
             <section class="benefits section" id="benefits" aria-labelledby="benefits-title">
                 <div class="container">
-                    <h2 class="section-title" id="benefits-title">Почему у нас</h2>
+                    <h2 class="section-title" id="benefits-title"><?= $landingText('benefits.title') ?></h2>
                     <ul class="benefits__grid">
                         <li class="benefits__item">
-                            <span class="benefits__icon"><img src="assets/icons/flame.svg" alt="" width="28" height="28"></span>
-                            <h3 class="benefits__title">Обжарка каждую неделю</h3>
-                            <p>Зерно не лежит на складе, вкус всегда яркий.</p>
+                            <span class="benefits__icon"><img src="/assets/icons/flame.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title"><?= $landingText('benefits.roast.title') ?></h3>
+                            <p><?= $landingText('benefits.roast.body') ?></p>
                         </li>
                         <li class="benefits__item">
-                            <span class="benefits__icon"><img src="assets/icons/croissant.svg" alt="" width="28" height="28"></span>
-                            <h3 class="benefits__title">Выпечка из своей печи</h3>
-                            <p>Круассаны и десерты печём с утра, к 8:00 всё свежее.</p>
+                            <span class="benefits__icon"><img src="/assets/icons/croissant.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title"><?= $landingText('benefits.bakery.title') ?></h3>
+                            <p><?= $landingText('benefits.bakery.body') ?></p>
                         </li>
                         <li class="benefits__item">
-                            <span class="benefits__icon"><img src="assets/icons/laptop.svg" alt="" width="28" height="28"></span>
-                            <h3 class="benefits__title">Комфорт для работы</h3>
-                            <p>Тихо, розетки, большие столы и Wi‑Fi.</p>
+                            <span class="benefits__icon"><img src="/assets/icons/laptop.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title"><?= $landingText('benefits.work.title') ?></h3>
+                            <p><?= $landingText('benefits.work.body') ?></p>
                         </li>
                         <li class="benefits__item">
-                            <span class="benefits__icon"><img src="assets/icons/zap.svg" alt="" width="28" height="28"></span>
-                            <h3 class="benefits__title">Кофе за 2 минуты</h3>
-                            <p>Без очередей, даже в утренний час пик.</p>
+                            <span class="benefits__icon"><img src="/assets/icons/zap.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title"><?= $landingText('benefits.speed.title') ?></h3>
+                            <p><?= $landingText('benefits.speed.body') ?></p>
                         </li>
                         <li class="benefits__item">
-                            <span class="benefits__icon"><img src="assets/icons/coffee.svg" alt="" width="28" height="28"></span>
-                            <h3 class="benefits__title">Каждый 5‑й кофе — бесплатно</h3>
-                            <p>Карта лояльности без приложения.</p>
+                            <span class="benefits__icon"><img src="/assets/icons/coffee.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title"><?= $landingText('benefits.loyalty.title') ?></h3>
+                            <p><?= $landingText('benefits.loyalty.body') ?></p>
                         </li>
                     </ul>
                 </div>
@@ -107,8 +115,8 @@
 
             <section class="menu section" id="menu" aria-labelledby="menu-title">
                 <div class="container menu__panel menu__panel--managed">
-                    <h2 class="section-title" id="menu-title">Что у нас сегодня</h2>
-                    <p class="section-copy">Кофе, выпечка и десерты</p>
+                    <h2 class="section-title" id="menu-title"><?= $landingText('menu.title') ?></h2>
+                    <p class="section-copy"><?= $landingText('menu.intro') ?></p>
                     <?php if ($menuGroups): ?>
                         <fieldset class="menu__filters">
                             <legend class="visually-hidden">Категория меню</legend>
@@ -142,7 +150,7 @@
                         <p>Отправка заказов пока недоступна.<span class="menu__feedback" data-cart-feedback role="status"></span></p>
                         <div class="actions">
                             <?php render('components/phone-button', compact('phone', 'phoneHref')); ?>
-                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
                         </div>
                     </div>
                 </div>
@@ -151,7 +159,7 @@
             <?php if ($catalogItems): ?>
                 <section class="menu section" id="catalog" aria-labelledby="catalog-title">
                     <div class="container menu__panel">
-                        <h2 class="section-title" id="catalog-title">Каталог товаров</h2>
+                        <h2 class="section-title" id="catalog-title"><?= $landingText('catalog.title') ?></h2>
                         <ul class="menu__grid">
                             <?php foreach ($catalogItems as $item): ?>
                                 <?php render('components/product-card', ['item' => $item, 'section' => 'catalog', 'categories' => $catalogCategories]); ?>
@@ -168,39 +176,39 @@
             <section class="coffee-process section" aria-labelledby="process-title">
                 <div class="container coffee-process__panel">
                     <div class="coffee-process__copy">
-                        <p class="section-label">Как мы готовим кофе</p>
-                        <h2 class="section-title" id="process-title">От зерна до чашки за одну обжарку</h2>
-                        <p class="section-copy">Обжариваем зёрна раз в неделю. От выбора зерна и помола до настройки кофемашины — каждый этап влияет на вкус в чашке.</p>
+                        <p class="section-label"><?= $landingText('process.label') ?></p>
+                        <h2 class="section-title" id="process-title"><?= $landingText('process.title') ?></h2>
+                        <p class="section-copy"><?= $landingText('process.body') ?></p>
                         <ul class="coffee-process__steps">
-                            <li><img src="assets/icons/sprout.svg" alt="" width="30" height="30"> Зерно</li>
-                            <li><img src="assets/icons/flame.svg" alt="" width="30" height="30"> Обжарка</li>
-                            <li><img src="assets/icons/coffee.svg" alt="" width="30" height="30"> Чашка кофе</li>
+                            <li><img src="/assets/icons/sprout.svg" alt="" width="30" height="30"> Зерно</li>
+                            <li><img src="/assets/icons/flame.svg" alt="" width="30" height="30"> Обжарка</li>
+                            <li><img src="/assets/icons/coffee.svg" alt="" width="30" height="30"> Чашка кофе</li>
                         </ul>
                     </div>
-                    <img class="coffee-process__image" src="assets/images/roast-zerna-630w.webp" srcset="assets/images/roast-zerna-630w.webp 630w, assets/images/roast-zerna.webp 1260w" sizes="(max-width: 51rem) 91vw, (max-width: 90rem) 46vw, 632px" alt="Пачка кофе «Зёрна» с логотипом в виде арочного окна рядом с ростером и обжаренными зёрнами" width="1260" height="840" loading="lazy">
+                    <img class="coffee-process__image" src="/assets/images/roast-zerna-630w.webp" srcset="/assets/images/roast-zerna-630w.webp 630w, /assets/images/roast-zerna.webp 1260w" sizes="(max-width: 51rem) 91vw, (max-width: 90rem) 46vw, 632px" alt="Пачка кофе «Зёрна» с логотипом в виде арочного окна рядом с ростером и обжаренными зёрнами" width="1260" height="840" loading="lazy">
                 </div>
             </section>
 
             <section class="atmosphere section" id="atmosphere" aria-labelledby="atmosphere-title">
                 <div class="container">
-                    <h2 class="section-title" id="atmosphere-title">Место, куда возвращаются</h2>
-                    <p class="section-copy">Загляните за кофе, устройтесь с ноутбуком или выберите что-нибудь к чашке у витрины.</p>
+                    <h2 class="section-title" id="atmosphere-title"><?= $landingText('atmosphere.title') ?></h2>
+                    <p class="section-copy"><?= $landingText('atmosphere.body') ?></p>
                     <div class="atmosphere__grid">
                         <figure tabindex="0" class="atmosphere__tile card-motion atmosphere__tile--interior">
-                            <img src="assets/images/interior-420w.webp" srcset="assets/images/interior-420w.webp 420w, assets/images/interior.webp 840w" sizes="(max-width: 46rem) 91vw, (max-width: 90rem) 52vw, 735px" alt="" width="840" height="416" loading="lazy">
-                            <figcaption>Зал</figcaption>
+                            <img src="/assets/images/interior-420w.webp" srcset="/assets/images/interior-420w.webp 420w, /assets/images/interior.webp 840w" sizes="(max-width: 46rem) 91vw, (max-width: 90rem) 52vw, 735px" alt="" width="840" height="416" loading="lazy">
+                            <figcaption><?= $landingText('atmosphere.interior') ?></figcaption>
                         </figure>
                         <figure tabindex="0" class="atmosphere__tile card-motion atmosphere__tile--barista">
-                            <img src="assets/images/barista-420w.webp" srcset="assets/images/barista-420w.webp 420w, assets/images/barista.webp 840w" sizes="(max-width: 46rem) 44vw, (max-width: 90rem) 27vw, 360px" alt="" width="840" height="416" loading="lazy">
-                            <figcaption>Бариста</figcaption>
+                            <img src="/assets/images/barista-420w.webp" srcset="/assets/images/barista-420w.webp 420w, /assets/images/barista.webp 840w" sizes="(max-width: 46rem) 44vw, (max-width: 90rem) 27vw, 360px" alt="" width="840" height="416" loading="lazy">
+                            <figcaption><?= $landingText('atmosphere.barista') ?></figcaption>
                         </figure>
                         <figure tabindex="0" class="atmosphere__tile card-motion atmosphere__tile--display">
-                            <img src="assets/images/display-420w.webp" srcset="assets/images/display-420w.webp 420w, assets/images/display.webp 840w" sizes="(max-width: 46rem) 44vw, (max-width: 90rem) 27vw, 360px" alt="" width="840" height="416" loading="lazy">
-                            <figcaption>Витрина</figcaption>
+                            <img src="/assets/images/display-420w.webp" srcset="/assets/images/display-420w.webp 420w, /assets/images/display.webp 840w" sizes="(max-width: 46rem) 44vw, (max-width: 90rem) 27vw, 360px" alt="" width="840" height="416" loading="lazy">
+                            <figcaption><?= $landingText('atmosphere.display') ?></figcaption>
                         </figure>
                         <figure tabindex="0" class="atmosphere__tile card-motion atmosphere__tile--guests">
-                            <img src="assets/images/guests-420w.webp" srcset="assets/images/guests-420w.webp 420w, assets/images/guests.webp 840w" sizes="(max-width: 46rem) 91vw, (max-width: 90rem) 52vw, 735px" alt="" width="840" height="416" loading="lazy">
-                            <figcaption>Гости с ноутбуками</figcaption>
+                            <img src="/assets/images/guests-420w.webp" srcset="/assets/images/guests-420w.webp 420w, /assets/images/guests.webp 840w" sizes="(max-width: 46rem) 91vw, (max-width: 90rem) 52vw, 735px" alt="" width="840" height="416" loading="lazy">
+                            <figcaption><?= $landingText('atmosphere.guests') ?></figcaption>
                         </figure>
                     </div>
                 </div>
@@ -210,39 +218,39 @@
                 <div class="container">
                     <div class="reviews__header">
                         <div>
-                            <h2 class="section-title" id="reviews-title">Отзывы гостей</h2>
+                            <h2 class="section-title" id="reviews-title"><?= $landingText('reviews.title') ?></h2>
                             <p class="section-copy">Примеры для макета. Авторы вымышлены, портреты иллюстративные.</p>
                         </div>
                         <ul class="reviews__sources" aria-label="Площадки с отзывами">
-                            <li><img src="assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>Яндекс Карты</strong><small>Рейтинг уточняется</small></span></li>
-                            <li><img src="assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>2ГИС</strong><small>Рейтинг уточняется</small></span></li>
+                            <li><img src="/assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>Яндекс Карты</strong><small>Рейтинг уточняется</small></span></li>
+                            <li><img src="/assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>2ГИС</strong><small>Рейтинг уточняется</small></span></li>
                         </ul>
                     </div>
                     <div class="reviews__grid">
                         <article class="reviews__card card-motion" tabindex="0">
                             <div class="reviews__author">
-                                <img class="reviews__portrait" src="assets/images/review-alexey-62w.webp" srcset="assets/images/review-alexey-62w.webp 62w, assets/images/review-alexey-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
+                                <img class="reviews__portrait" src="/assets/images/review-alexey-62w.webp" srcset="/assets/images/review-alexey-62w.webp 62w, /assets/images/review-alexey-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
                                 <p><strong>Алексей</strong><span>Кофе с собой</span></p>
                             </div>
-                            <h3 class="reviews__title"><img src="assets/icons/quote.svg" alt="" width="18" height="18"> Капучино по дороге</h3>
+                            <h3 class="reviews__title"><img src="/assets/icons/quote.svg" alt="" width="18" height="18"> Капучино по дороге</h3>
                             <blockquote>«Зашёл за капучино по дороге на работу. Попросил сделать напиток с собой и без сиропа. Забрал стакан и продолжил путь до метро.»</blockquote>
                             <p class="reviews__example">Пример отзыва</p>
                         </article>
                         <article class="reviews__card card-motion" tabindex="0">
                             <div class="reviews__author">
-                                <img class="reviews__portrait" src="assets/images/review-marina-62w.webp" srcset="assets/images/review-marina-62w.webp 62w, assets/images/review-marina-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
+                                <img class="reviews__portrait" src="/assets/images/review-marina-62w.webp" srcset="/assets/images/review-marina-62w.webp 62w, /assets/images/review-marina-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
                                 <p><strong>Марина</strong><span>Выпечка</span></p>
                             </div>
-                            <h3 class="reviews__title"><img src="assets/icons/quote.svg" alt="" width="18" height="18"> Завтрак у окна</h3>
+                            <h3 class="reviews__title"><img src="/assets/icons/quote.svg" alt="" width="18" height="18"> Завтрак у окна</h3>
                             <blockquote>«Взяла кофе и миндальный круассан. У круассана хрустящая корочка, а внутри мягкая миндальная начинка. Села у окна и спокойно позавтракала перед прогулкой.»</blockquote>
                             <p class="reviews__example">Пример отзыва</p>
                         </article>
                         <article class="reviews__card card-motion" tabindex="0">
                             <div class="reviews__author">
-                                <img class="reviews__portrait" src="assets/images/review-anna-62w.webp" srcset="assets/images/review-anna-62w.webp 62w, assets/images/review-anna-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
+                                <img class="reviews__portrait" src="/assets/images/review-anna-62w.webp" srcset="/assets/images/review-anna-62w.webp 62w, /assets/images/review-anna-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
                                 <p><strong>Анна</strong><span>Работа в кофейне</span></p>
                             </div>
-                            <h3 class="reviews__title"><img src="assets/icons/quote.svg" alt="" width="18" height="18"> Столик для ноутбука</h3>
+                            <h3 class="reviews__title"><img src="/assets/icons/quote.svg" alt="" width="18" height="18"> Столик для ноутбука</h3>
                             <blockquote>«Зашла с ноутбуком между встречами. Выбрала столик у розетки, подключилась к Wi‑Fi и разобрала почту за чашкой фильтра. В зале было тихо.»</blockquote>
                             <p class="reviews__example">Пример отзыва</p>
                         </article>
@@ -253,15 +261,15 @@
             <section class="visit section" id="visit" aria-labelledby="visit-title">
                 <div class="container visit__inner">
                     <div>
-                        <h2 class="section-title" id="visit-title">Ждём вас в гости!</h2>
+                        <h2 class="section-title" id="visit-title"><?= $landingText('visit.title') ?></h2>
                         <address class="visit__details">
-                            <p><img src="assets/icons/map-pin.svg" alt="" width="23" height="23"> <span><?= escape($address) ?></span></p>
-                            <p><img src="assets/icons/timer.svg" alt="" width="23" height="23"> <span><?= escape($hours) ?></span></p>
-                            <?php if ($contacts['landmark'] !== ''): ?><p><img src="assets/icons/signpost.svg" alt="" width="23" height="23"> <span><?= escape($contacts['landmark']) ?></span></p><?php endif; ?>
+                            <p><img src="/assets/icons/map-pin.svg" alt="" width="23" height="23"> <span><?= escape($address) ?></span></p>
+                            <p><img src="/assets/icons/timer.svg" alt="" width="23" height="23"> <span><?= escape($hours) ?></span></p>
+                            <?php if ($contacts['landmark'] !== ''): ?><p><img src="/assets/icons/signpost.svg" alt="" width="23" height="23"> <span><?= escape($contacts['landmark']) ?></span></p><?php endif; ?>
                         </address>
                         <div class="actions">
                             <?php render('components/phone-button', compact('phone', 'phoneHref')); ?>
-                            <a class="button button--light button--animated" href="<?= escape($contacts['map_url']) ?>">Построить маршрут <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                            <a class="button button--light button--animated" href="<?= escape($contacts['map_url']) ?>">Построить маршрут <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
                         </div>
                         <?php if ($phone !== ''): ?>
                             <p class="visit__note"><a href="<?= escape($phoneHref) ?>"><?= escape($phone) ?></a></p>
@@ -284,9 +292,9 @@
             <section class="order section" id="order" aria-labelledby="order-title">
                 <div class="container order__panel">
                     <div class="order__copy">
-                        <h2 class="section-title" id="order-title">Как вам удобно?</h2>
-                        <p class="section-copy">Выберите дату, время и количество гостей, чтобы забронировать столик.</p>
-                        <img src="assets/icons/coffee.svg" alt="" width="44" height="44">
+                        <h2 class="section-title" id="order-title"><?= $landingText('booking.title') ?></h2>
+                        <p class="section-copy"><?= $landingText('booking.intro') ?></p>
+                        <img src="/assets/icons/coffee.svg" alt="" width="44" height="44">
                         <p class="order__hours"><?= escape($hours) ?></p>
                     </div>
                     <form class="order-form" data-demo-form aria-describedby="order-note">
@@ -308,7 +316,7 @@
                         </fieldset>
                         <div class="order-form__footer">
                             <p id="order-note">Демонстрационная форма. Отправка будет доступна после подключения приёма заявок.</p>
-                            <button class="button button--animated" type="button" disabled>Отправить заявку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></button>
+                            <button class="button button--animated" type="button" disabled>Отправить заявку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></button>
                         </div>
                     </form>
                 </div>

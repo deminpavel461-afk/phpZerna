@@ -32,12 +32,20 @@ function handleAdmin(PDO $database, string $path, string $method): void
     $authorized = $hash !== '' && hash_equals(hash('sha256', $hash), $_SESSION['admin'] ?? '')
         && time() - ($_SESSION['last_active'] ?? 0) < 3600;
     if ($method === 'POST' && !hash_equals($_SESSION['csrf'], postText('csrf'))) {
+        if ($path === '/admin/landing') {
+            landingEditorResponse(403, ['error' => 'session']);
+            return;
+        }
         http_response_code(403);
         showAdmin('error', 'Обновите страницу', ['message' => 'Срок действия формы истёк. Откройте панель и повторите действие.']);
         return;
     }
     if (!$authorized) {
         unset($_SESSION['admin'], $_SESSION['last_active']);
+        if ($path === '/admin/landing' && $method === 'POST') {
+            landingEditorResponse(401, ['error' => 'session']);
+            return;
+        }
         $errors = [];
         if ($method === 'POST' && $path === '/admin') {
             $client = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local');
@@ -68,6 +76,18 @@ function handleAdmin(PDO $database, string $path, string $method): void
     }
     if ($path === '/admin/contacts') {
         editContacts($database, $method);
+        return;
+    }
+    if ($path === '/admin/password') {
+        editAdminPassword($database, $method, $hash);
+        return;
+    }
+    if ($path === '/admin/landing') {
+        if ($method === 'POST') {
+            saveLandingEditor($database);
+        } else {
+            showLanding($database, $_SESSION['csrf']);
+        }
         return;
     }
     if (in_array($path, ['/admin/menu/reorder', '/admin/menu/delete', '/admin/menu/move'], true)) {
@@ -323,6 +343,93 @@ function editMenuSubcategory(PDO $database, int $id, string $method): void
         'section' => 'menu', 'group' => $group, 'categoryName' => $categories[$category],
         'listUrl' => $listUrl, 'errors' => $errors,
     ]);
+}
+
+function landingEditorResponse(int $status, array $data): void
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+}
+
+function saveLandingEditor(PDO $database): void
+{
+    $revision = filter_var(postText('revision'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    $json = postText('changes');
+    if ($revision === false || strlen($json) > 64000) {
+        landingEditorResponse(422, ['error' => 'invalid']);
+        return;
+    }
+    $fields = require dirname(__DIR__) . '/landing-copy.php';
+    [$changes, $errors, $valid] = validateLandingCopyChanges($json, $fields);
+    if (!$valid || $errors) {
+        landingEditorResponse(422, ['error' => 'invalid', 'fields' => $errors]);
+        return;
+    }
+    $copy = getLandingCopy($database);
+    if ($copy['revision'] === null) {
+        landingEditorResponse(503, ['error' => 'setup']);
+        return;
+    }
+    $overrides = $copy['overrides'];
+    foreach ($changes as $key => $text) {
+        if ($text === $fields[$key]['default']) {
+            unset($overrides[$key]);
+        } else {
+            $overrides[$key] = $text;
+        }
+    }
+    if ($revision !== $copy['revision'] || !publishLandingCopy($database, $revision, $overrides)) {
+        landingEditorResponse(409, ['error' => 'conflict']);
+        return;
+    }
+    landingEditorResponse(200, ['revision' => $revision + 1, 'changes' => $changes]);
+}
+
+function editAdminPassword(PDO $database, string $method, string $hash): void
+{
+    $errors = [];
+    if ($method === 'POST') {
+        $current = $_POST['current_password'] ?? null;
+        $password = $_POST['new_password'] ?? null;
+        if (!is_string($current) || $current === '') {
+            $errors['current_password'] = 'Введите текущий пароль.';
+        }
+        if (!is_string($password) || !mb_check_encoding($password, 'UTF-8') || str_contains($password, "\0")
+            || mb_strlen($password, 'UTF-8') < 12 || mb_strlen($password, 'UTF-8') > 256) {
+            $errors['new_password'] = 'Введите пароль длиной от 12 до 256 символов.';
+        } elseif ($password !== ($_POST['confirm_password'] ?? null)) {
+            $errors['confirm_password'] = 'Повторите новый пароль. Пароли должны совпадать.';
+        }
+        $status = 422;
+        if (!$errors) {
+            $client = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local');
+            if (!reserveLoginAttempt($database, $client, time())) {
+                $status = 429;
+                $errors['current_password'] = 'Слишком много попыток. Повторите через 15 минут.';
+            } elseif (!password_verify($current, $hash)) {
+                $errors['current_password'] = 'Проверьте текущий пароль.';
+            } else {
+                resetLoginAttempts($database, $client);
+                if (hash_equals($current, $password)) {
+                    $errors['new_password'] = 'Укажите пароль, который отличается от текущего.';
+                } else {
+                    $newHash = password_hash($password, PASSWORD_ARGON2ID);
+                    if (!changeAdminHash($database, $hash, $newHash)) {
+                        showAdminConflict('password');
+                        return;
+                    }
+                    session_regenerate_id(true);
+                    $_SESSION['admin'] = hash('sha256', $newHash);
+                    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+                    $_SESSION['notice'] = 'Пароль изменён. Для входа на других устройствах используйте новый пароль.';
+                    redirect('/admin/password');
+                }
+            }
+        }
+        http_response_code($status);
+    }
+    showAdmin('password', 'Смена пароля', ['section' => 'password', 'errors' => $errors]);
 }
 
 function editContacts(PDO $database, string $method): void

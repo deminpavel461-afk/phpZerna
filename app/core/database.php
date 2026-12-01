@@ -46,6 +46,15 @@ function initializeDatabase(PDO $database): void
             require dirname(__DIR__) . '/migrations/menu-subcategories.php';
             $database->exec('PRAGMA user_version = 4');
         }
+        if ($version < 5) {
+            $database->exec("CREATE TABLE landing_copy (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                revision INTEGER NOT NULL DEFAULT 0,
+                overrides TEXT NOT NULL DEFAULT '{}'
+            )");
+            $database->exec('INSERT INTO landing_copy (id) VALUES (1)');
+            $database->exec('PRAGMA user_version = 5');
+        }
         $database->exec('COMMIT');
     } catch (Throwable $error) {
         $database->exec('ROLLBACK');

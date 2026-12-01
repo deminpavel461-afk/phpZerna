@@ -1,0 +1,123 @@
+.landing-editor {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 4;
+    background: var(--sage-light);
+    border-block-end: var(--stroke) solid var(--line);
+    color: var(--ink);
+}
+
+.landing-edit-mode .site-header {
+    position: relative;
+}
+
+.landing-editor__inner {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+}
+
+.landing-editor__controls,
+.landing-editor__details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+}
+
+.landing-editor__controls .button {
+    min-block-size: var(--tap-size);
+    padding-inline: var(--space-3);
+}
+
+.landing-editor__controls [aria-pressed="true"] {
+    border-color: var(--green-dark);
+    box-shadow: inset 0 0 0 var(--stroke) var(--green-dark);
+}
+
+.landing-editor__details {
+    font-size: var(--type-xs);
+}
+
+.landing-editor__details a,
+.landing-editor__controls > a,
+.landing-editor__restore {
+    color: var(--green-dark);
+    font-weight: var(--weight-strong);
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+}
+
+.landing-editor__restore {
+    min-block-size: var(--tap-size);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-weight: var(--weight-strong);
+    cursor: pointer;
+}
+
+.landing-editor__restore:disabled {
+    color: var(--subtle);
+    cursor: default;
+}
+
+.landing-editor__dialog {
+    margin: auto;
+    max-inline-size: min(26rem, 100% - var(--space-7));
+    max-block-size: calc(100% - var(--space-7));
+    padding: var(--space-5);
+    border: var(--stroke) solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.landing-editor__dialog::backdrop {
+    background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.landing-editor__dialog h2 {
+    font: var(--weight-display) var(--type-card) / var(--leading-display) var(--font-display);
+}
+
+.landing-editor__dialog p {
+    margin-block: var(--space-3) var(--space-4);
+}
+
+.landing-edit-mode [data-landing-text][contenteditable] {
+    border-radius: var(--space-1);
+    outline: var(--stroke) dashed var(--outline);
+    outline-offset: var(--space-1);
+    overflow-wrap: anywhere;
+    cursor: text;
+}
+
+.landing-edit-mode [data-landing-text][contenteditable]:is(:hover, :focus) {
+    outline-style: solid;
+    outline-width: var(--focus-width);
+}
+
+.landing-edit-mode [data-landing-text][contenteditable][data-changed] {
+    outline-color: var(--green-dark);
+    outline-style: solid;
+}
+
+.landing-edit-mode figcaption [data-landing-text][contenteditable]:not([aria-invalid]) {
+    outline-color: var(--paper);
+}
+
+.landing-edit-mode [data-landing-text][contenteditable][aria-invalid="true"] {
+    outline: var(--focus-width) solid var(--admin-error);
+}
+
+.landing-edit-mode [data-landing-text][contenteditable]:empty::before {
+    content: "Введите текст";
+    font-size: var(--type-xs);
+    font-weight: var(--weight-medium);
+}
+
+.landing-edit-mode .page [aria-disabled="true"] {
+    cursor: default;
+}
