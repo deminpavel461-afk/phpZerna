@@ -19,7 +19,7 @@ function acceptBooking(PDO $database): void
     [$key, $booking, $errors] = validateBooking($now);
     $status = 422;
     if (!$errors) {
-        $client = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local');
+        $client = requestClientKey();
         $status = reserveBookingAttempt($database, $client, $now) ? queueBookingMail($database, $booking, $key, $now) : 429;
         if ($status < 300) {
             redirect('/?booking=received#order');

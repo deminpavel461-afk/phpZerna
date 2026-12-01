@@ -8,6 +8,7 @@ function startAdminSession(): void
     header('X-Robots-Tag: noindex');
     session_start([
         'use_strict_mode' => true,
+        'use_only_cookies' => true,
         'cookie_path' => '/admin',
         'cookie_httponly' => true,
         'cookie_samesite' => 'Lax',
@@ -49,7 +50,7 @@ function handleAdmin(PDO $database, string $path, string $method): void
         }
         $errors = [];
         if ($method === 'POST' && $path === '/admin') {
-            $client = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local');
+            $client = requestClientKey();
             $password = $_POST['password'] ?? null;
             if (!reserveLoginAttempt($database, $client, time())) {
                 http_response_code(429);
@@ -72,7 +73,10 @@ function handleAdmin(PDO $database, string $path, string $method): void
     }
     if ($path === '/admin/logout' && $method === 'POST') {
         $_SESSION = [];
-        session_regenerate_id(true);
+        $cookie = session_get_cookie_params();
+        unset($cookie['lifetime']);
+        setcookie(session_name(), '', ['expires' => time() - 3600] + $cookie);
+        session_destroy();
         redirect('/admin');
     }
     if ($path === '/admin/contacts') {
@@ -413,15 +417,14 @@ function editAdminPassword(PDO $database, string $method, string $hash): void
         if (!is_string($current) || $current === '') {
             $errors['current_password'] = 'Введите текущий пароль.';
         }
-        if (!is_string($password) || !mb_check_encoding($password, 'UTF-8') || str_contains($password, "\0")
-            || mb_strlen($password, 'UTF-8') < 12 || mb_strlen($password, 'UTF-8') > 256) {
+        if (!validAdminPassword($password)) {
             $errors['new_password'] = 'Введите пароль длиной от 12 до 256 символов.';
         } elseif ($password !== ($_POST['confirm_password'] ?? null)) {
             $errors['confirm_password'] = 'Повторите новый пароль. Пароли должны совпадать.';
         }
         $status = 422;
         if (!$errors) {
-            $client = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local');
+            $client = requestClientKey();
             if (!reserveLoginAttempt($database, $client, time())) {
                 $status = 429;
                 $errors['current_password'] = 'Слишком много попыток. Повторите через 15 минут.';

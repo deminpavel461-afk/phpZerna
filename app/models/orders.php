@@ -77,7 +77,7 @@ function persistDeliveryOrder(PDO $database, string $key, string $fingerprint, a
         $insert->execute([$number, ...$row]);
     }
     $database->prepare("INSERT INTO order_events (order_id, status, created_at) VALUES (?, 'new', ?)")->execute([$number, $now]);
-    queueDeliveryMail($database, $number, $now);
+    queueDeliveryStaffMail($database, $number, $now);
     return [201, ['number' => $number]];
 }
 
@@ -195,7 +195,7 @@ function saveOrderEvent(PDO $database, int $id, int $revision, ?string $status, 
 {
     $database->exec('BEGIN IMMEDIATE');
     try {
-        $statement = $database->prepare('SELECT revision, status FROM orders WHERE id = ?');
+        $statement = $database->prepare('SELECT revision, status, email FROM orders WHERE id = ?');
         $statement->execute([$id]);
         $order = $statement->fetch();
         $httpStatus = 200;
@@ -211,6 +211,9 @@ function saveOrderEvent(PDO $database, int $id, int $revision, ?string $status, 
                 ->execute([$status ?? $order['status'], $id]);
             $database->prepare('INSERT INTO order_events (order_id, status, message, created_at) VALUES (?, ?, ?, ?)')
                 ->execute([$id, $status, $message, $now]);
+            if ($status === 'confirmed') {
+                queueConfirmedCustomerMail($database, $id, $order['email'], $now);
+            }
         }
         $database->exec('COMMIT');
         return $httpStatus;

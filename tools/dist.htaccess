@@ -1,5 +1,10 @@
 # Проверяем актуальность файлов на сервере при повторном запросе.
 <IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "DENY"
+    Header always set Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+    Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
     <FilesMatch "(?:^(?:llms|robots)\.txt$|\.(html?|css|js|webp|avif|png|jpe?g|gif|svg|ico|woff2?|ttf|xml|webmanifest)$)">
         Header set Cache-Control "no-cache, max-age=0, must-revalidate"
     </FilesMatch>

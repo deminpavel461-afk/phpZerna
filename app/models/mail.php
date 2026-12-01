@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+const CUSTOMER_MAIL_WINDOW = 86400;
+const CUSTOMER_MAIL_RECIPIENT_LIMIT = 3;
+const CUSTOMER_MAIL_GLOBAL_LIMIT = 100;
+const MAIL_MAX_ATTEMPTS = 6;
+
 function getMailSettings(PDO $database): array
 {
     return $database->query('SELECT provider, sender, recipient, secret, revision FROM mail_settings WHERE id = 1')->fetch();
@@ -15,14 +20,38 @@ function saveMailSettings(PDO $database, array $settings, string $secret, int $r
     return $statement->rowCount() === 1;
 }
 
-function queueDeliveryMail(PDO $database, int $number, int $now): void
+function queueDeliveryStaffMail(PDO $database, int $number, int $now): void
 {
-    $database->prepare("INSERT INTO mail_queue (kind, order_id, created_at, next_attempt)
-        SELECT kinds.kind, ?, ?, ?
-        FROM (SELECT 'order_staff' AS kind UNION ALL SELECT 'order_customer') kinds
-        WHERE (SELECT provider FROM mail_settings WHERE id = 1) IN ('yandex', 'gmail', ?)")->execute([
-            $number, $now, $now, getenv('ZERNA_MAILPIT') === '1' ? 'mailpit' : null,
-        ]);
+    if (mailEnabled(getMailSettings($database))) {
+        $database->prepare("INSERT INTO mail_queue (kind, order_id, created_at, next_attempt)
+            VALUES ('order_staff', ?, ?, ?)")->execute([$number, $now, $now]);
+    }
+}
+
+// Called inside the same write transaction that confirms the order.
+function queueConfirmedCustomerMail(PDO $database, int $number, string $email, int $now): void
+{
+    if (!mailEnabled(getMailSettings($database))) {
+        return;
+    }
+    $recipient = hash('sha256', strtolower(trim($email)));
+    pruneCustomerMailQuota($database, $now);
+    $count = $database->prepare('SELECT count(*) AS total,
+        count(CASE WHEN recipient_hash = ? THEN 1 END) AS recipient
+        FROM customer_mail_quota');
+    $count->execute([$recipient]);
+    $limits = $count->fetch();
+    if ($limits['total'] >= CUSTOMER_MAIL_GLOBAL_LIMIT || $limits['recipient'] >= CUSTOMER_MAIL_RECIPIENT_LIMIT) {
+        return;
+    }
+
+    $queue = $database->prepare("INSERT INTO mail_queue (kind, order_id, created_at, next_attempt)
+        VALUES ('order_customer', ?, ?, ?) ON CONFLICT (order_id, kind) DO NOTHING");
+    $queue->execute([$number, $now, $now]);
+    if ($queue->rowCount() === 1) {
+        $database->prepare('INSERT INTO customer_mail_quota (order_id, recipient_hash, created_at) VALUES (?, ?, ?)')
+            ->execute([$number, $recipient, $now]);
+    }
 }
 
 function getOrderMailData(PDO $database, int $number): array
@@ -80,28 +109,41 @@ function queueBookingMail(PDO $database, array $booking, string $key, int $now):
 
 function pendingMailCount(PDO $database): int
 {
-    return (int) $database->query('SELECT count(*) FROM mail_queue WHERE sent_at IS NULL')->fetchColumn();
+    return (int) $database->query('SELECT count(*) FROM mail_queue WHERE sent_at IS NULL AND failed_at IS NULL')->fetchColumn();
+}
+
+function failedMailCount(PDO $database): int
+{
+    return (int) $database->query('SELECT count(*) FROM mail_queue WHERE failed_at IS NOT NULL')->fetchColumn();
 }
 
 function lastMailFailure(PDO $database): string
 {
-    return $database->query('SELECT last_error FROM mail_queue WHERE sent_at IS NULL AND last_error IS NOT NULL
+    return $database->query('SELECT last_error FROM mail_queue WHERE sent_at IS NULL AND failed_at IS NULL AND last_error IS NOT NULL
         ORDER BY next_attempt DESC LIMIT 1')->fetchColumn() ?: '';
+}
+
+function lastPermanentMailFailure(PDO $database): string
+{
+    return $database->query('SELECT last_error FROM mail_queue WHERE failed_at IS NOT NULL
+        ORDER BY failed_at DESC, id DESC LIMIT 1')->fetchColumn() ?: '';
 }
 
 function pendingMail(PDO $database, int $now): array
 {
-    $statement = $database->prepare('SELECT * FROM mail_queue WHERE sent_at IS NULL AND next_attempt <= ?
+    $statement = $database->prepare('SELECT * FROM mail_queue WHERE sent_at IS NULL AND failed_at IS NULL AND next_attempt <= ?
         ORDER BY next_attempt, id LIMIT 10');
     $statement->execute([$now]);
     return $statement->fetchAll();
 }
 
-function deferMail(PDO $database, array $job, string $failure, int $now): void
+function recordMailFailure(PDO $database, array $job, string $failure, bool $retryable, int $now): void
 {
-    $delay = min(3600, 60 * (2 ** min((int) $job['attempts'], 6)));
-    $database->prepare('UPDATE mail_queue SET attempts = attempts + 1, next_attempt = ?, last_error = ? WHERE id = ?')
-        ->execute([$now + $delay, $failure, $job['id']]);
+    $attempts = (int) $job['attempts'] + 1;
+    $retry = $retryable && $attempts < MAIL_MAX_ATTEMPTS;
+    $next = $retry ? $now + 60 * (2 ** ($attempts - 1)) : $now;
+    $database->prepare('UPDATE mail_queue SET attempts = ?, next_attempt = ?, failed_at = ?, last_error = ? WHERE id = ?')
+        ->execute([$attempts, $next, $retry ? null : $now, $failure, $job['id']]);
 }
 
 function markMailSent(PDO $database, int $id, int $now): void
@@ -114,4 +156,10 @@ function pruneBookingMail(PDO $database, int $now): void
 {
     $database->prepare("DELETE FROM mail_queue WHERE kind = 'booking' AND created_at <= ?")
         ->execute([$now - BOOKING_MAIL_RETENTION_DAYS * 86400]);
+}
+
+function pruneCustomerMailQuota(PDO $database, int $now): void
+{
+    $database->prepare('DELETE FROM customer_mail_quota WHERE created_at <= ?')
+        ->execute([$now - CUSTOMER_MAIL_WINDOW]);
 }

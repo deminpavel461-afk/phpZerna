@@ -94,7 +94,8 @@ function encodeMailPart(string $type, string $content): string
         . chunk_split(base64_encode(str_replace("\n", "\r\n", $content)));
 }
 
-function sendSmtpMail(array $settings, string $recipient, string $subject, string $body, string $messageId, ?string $html = null): string
+/** @return array{0: string, 1: bool} Error message and whether to retry automatically. */
+function sendSmtpMail(array $settings, string $recipient, string $subject, string $body, string $messageId, ?string $html = null): array
 {
     $url = match ($settings['provider']) {
         'yandex' => 'smtps://smtp.yandex.ru:465',
@@ -103,10 +104,10 @@ function sendSmtpMail(array $settings, string $recipient, string $subject, strin
         default => '',
     };
     if ($url === '' || !validMailAddress($settings['sender']) || !validMailAddress($recipient)) {
-        return 'Проверьте провайдера и адреса отправителя и получателя.';
+        return ['Проверьте провайдера и адреса отправителя и получателя.', false];
     }
     if (!function_exists('curl_init')) {
-        return 'На сервере отсутствует расширение PHP cURL.';
+        return ['На сервере отсутствует расширение PHP cURL.', false];
     }
 
     $options = [
@@ -122,7 +123,7 @@ function sendSmtpMail(array $settings, string $recipient, string $subject, strin
         try {
             $password = decryptMailPassword($settings);
         } catch (RuntimeException) {
-            return 'Сохраните пароль приложения заново.';
+            return ['Сохраните пароль приложения заново.', false];
         }
         $options += [
             CURLOPT_USERNAME => $settings['sender'],
@@ -157,21 +158,23 @@ function sendSmtpMail(array $settings, string $recipient, string $subject, strin
         $connection = curl_init($url);
         if ($connection === false
             || !curl_setopt_array($connection, $options + [CURLOPT_INFILE => $stream, CURLOPT_INFILESIZE => strlen($message)])) {
-            return 'Не удалось настроить SMTP-подключение на сервере сайта.';
+            return ['Не удалось настроить SMTP-подключение на сервере сайта.', false];
         }
         if (curl_exec($connection) !== false) {
-            return '';
+            return ['', false];
         }
         $code = curl_errno($connection);
         $status = curl_getinfo($connection, CURLINFO_RESPONSE_CODE);
         $endpoint = parse_url($url, PHP_URL_HOST) . ':' . parse_url($url, PHP_URL_PORT);
-        return match (true) {
+        $error = match (true) {
             $code === SMTP_CURL_LOGIN_DENIED || $status === 535 => 'SMTP отклонил вход. Проверьте ящик и пароль приложения.',
             $code === CURLE_COULDNT_RESOLVE_HOST || $code === CURLE_COULDNT_CONNECT
                 || $code === CURLE_OPERATION_TIMEDOUT => "Сервер сайта не смог подключиться к {$endpoint}. Проверьте исходящий доступ к этому порту.",
             $status >= 400 => 'SMTP-сервер отклонил письмо. Код ' . $status . '.',
             default => 'Не удалось отправить письмо. Код cURL ' . $code . '.',
         };
+        $retryable = $status < 500 && $code !== SMTP_CURL_LOGIN_DENIED;
+        return [$error, $retryable];
     } finally {
         fclose($stream);
     }
@@ -202,8 +205,8 @@ function queuedMailMessage(PDO $database, array $settings, array $job): array
     if ($order === []) {
         return [];
     }
-    $title = 'Получили заказ №' . $number;
-    $nextStep = 'Мы позвоним, чтобы согласовать время доставки.';
+    $title = 'Подтвердили заказ №' . $number;
+    $nextStep = 'Если у вас есть вопросы по доставке, свяжитесь с кофейней.';
     $items = [];
     foreach ($order['items'] as $item) {
         $items[] = [

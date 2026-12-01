@@ -26,6 +26,7 @@ try {
     $database->exec('PRAGMA secure_delete = ON');
     $now = time();
     pruneBookingMail($database, $now);
+    pruneCustomerMailQuota($database, $now);
     foreach (pendingMail($database, $now) as $job) {
         $settings = getMailSettings($database);
         if (!mailEnabled($settings)) {
@@ -33,11 +34,11 @@ try {
         }
         $message = queuedMailMessage($database, $settings, $job);
         $identifier = hash('sha256', $job['kind'] . ':' . $job['id'] . ':' . $job['created_at']);
-        $error = $message === [] ? '' : sendSmtpMail($settings, ...$message, messageId: $identifier);
+        [$error, $retryable] = $message === [] ? ['', false] : sendSmtpMail($settings, ...$message, messageId: $identifier);
         if ($error === '') {
             markMailSent($database, (int) $job['id'], time());
         } else {
-            deferMail($database, $job, $error, time());
+            recordMailFailure($database, $job, $error, $retryable, time());
         }
     }
 } catch (Throwable $error) {

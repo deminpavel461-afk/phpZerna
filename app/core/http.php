@@ -35,6 +35,25 @@ function rubles(int $price): string
     return number_format($price, 0, ',', ' ') . ' ₽';
 }
 
+function requestClientKey(): string
+{
+    $peer = inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
+    if ($peer === false) {
+        throw new RuntimeException('Client address is unavailable.');
+    }
+    $proxies = explode(',', getenv('ZERNA_TRUSTED_PROXIES') ?: '');
+    foreach ($proxies as $proxy) {
+        if ($peer === inet_pton(trim($proxy))) {
+            $peer = inet_pton($_SERVER['HTTP_X_REAL_IP'] ?? '');
+            if ($peer === false) {
+                throw new RuntimeException('Trusted proxy did not supply a valid client address.');
+            }
+            break;
+        }
+    }
+    return hash('sha256', inet_ntop($peer));
+}
+
 function isSameOriginSubmission(): bool
 {
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || getenv('ZERNA_HTTPS') === '1';

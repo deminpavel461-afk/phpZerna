@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+function validAdminPassword(mixed $password): bool
+{
+    return is_string($password) && mb_check_encoding($password, 'UTF-8') && !str_contains($password, "\0")
+        && mb_strlen($password, 'UTF-8') >= 12 && mb_strlen($password, 'UTF-8') <= 256;
+}
+
 function getAdminHash(PDO $database): string
 {
     return (string) $database->query('SELECT password_hash FROM admin_account WHERE id = 1')->fetchColumn();

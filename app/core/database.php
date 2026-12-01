@@ -67,6 +67,10 @@ function initializeDatabase(PDO $database): void
             $database->exec(file_get_contents(dirname(__DIR__) . '/migrations/mail.sql'));
             $database->exec('PRAGMA user_version = 8');
         }
+        if ($version < 9) {
+            $database->exec(file_get_contents(dirname(__DIR__) . '/migrations/mail-safety.sql'));
+            $database->exec('PRAGMA user_version = 9');
+        }
         $database->exec('COMMIT');
     } catch (Throwable $error) {
         $database->exec('ROLLBACK');

@@ -43,8 +43,8 @@ function readCustomAdminPassword(): string
         throw new InvalidArgumentException('Введите пароль и повторите его.');
     }
     $password = rtrim($entered, "\r\n");
-    if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 6) {
-        throw new InvalidArgumentException('Пароль должен содержать минимум 6 символов.');
+    if (!validAdminPassword($password)) {
+        throw new InvalidArgumentException('Введите пароль длиной от 12 до 256 символов.');
     }
     if ($password !== rtrim($confirmed, "\r\n")) {
         throw new InvalidArgumentException('Пароли не совпадают.');

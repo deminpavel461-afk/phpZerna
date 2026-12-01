@@ -30,7 +30,7 @@ function acceptDeliveryOrder(): void
     try {
         $database = openDatabase();
         $now = time();
-        $client = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local');
+        $client = requestClientKey();
         if (!reserveOrderAttempt($database, $client, $now)) {
             sendOrderResponse(429, ['errors' => ['form' => 'Слишком много попыток. Повторите отправку через несколько минут.']]);
             return;

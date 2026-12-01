@@ -10,10 +10,10 @@ function editMailSettings(PDO $database, string $method): void
     $errors = [];
     $message = '';
     if ($method === 'POST' && postText('action') === 'test') {
-        $message = mailEnabled($settings)
+        [$message] = mailEnabled($settings)
             ? sendSmtpMail($settings, $settings['recipient'], 'Проверка почты «Зерна»',
                 'Это тестовое письмо из админ-панели кофейни «Зерна».', bin2hex(random_bytes(16)))
-            : 'Сначала сохраните настройки почты.';
+            : ['Сначала сохраните настройки почты.', false];
         $_SESSION['notice'] = $message === '' ? 'SMTP-сервер принял тестовое письмо.' : $message;
         redirect('/admin/mail');
     }
@@ -62,5 +62,6 @@ function editMailSettings(PDO $database, string $method): void
         'section' => 'mail', 'fields' => $fields, 'providers' => $providers, 'errors' => $errors, 'message' => $message,
         'revision' => $settings['revision'], 'configured' => mailEnabled($settings), 'hasPassword' => $settings['secret'] !== '',
         'pendingCount' => pendingMailCount($database), 'lastFailure' => lastMailFailure($database),
+        'failedCount' => failedMailCount($database), 'lastPermanentFailure' => lastPermanentMailFailure($database),
     ]);
 }

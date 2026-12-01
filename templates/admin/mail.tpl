@@ -40,6 +40,9 @@
     <h2 id="mail-status">Проверка отправки</h2>
     <p>В очереди писем: <?= escape($pendingCount) ?>.</p>
     <?php if ($lastFailure !== ''): ?><p><?= escape($lastFailure) ?> Очередь повторит отправку автоматически.</p><?php endif; ?>
+    <?php if ($failedCount > 0): ?>
+        <p>Отправка прекращена для <?= escape($failedCount) ?> писем. Последняя ошибка: <?= escape($lastPermanentFailure) ?></p>
+    <?php endif; ?>
     <?php if ($configured): ?>
         <form method="post">
             <input type="hidden" name="csrf" value="<?= escape($csrf) ?>">
