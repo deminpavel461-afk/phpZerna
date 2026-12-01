@@ -59,6 +59,17 @@
         updateControls();
     }
 
+    const cancelDialog = document.querySelector('[data-order-cancel-dialog]');
+    if (cancelDialog && typeof cancelDialog.showModal === 'function') {
+        const open = document.querySelector('[data-open-order-cancel]');
+        open.addEventListener('click', (event) => {
+            event.preventDefault();
+            cancelDialog.showModal();
+        });
+        cancelDialog.querySelector('[data-close-order-cancel]').addEventListener('click', () => cancelDialog.close());
+        cancelDialog.addEventListener('close', () => open.focus());
+    }
+
     document.querySelectorAll('[data-admin-form]').forEach((form) => {
         const submit = form.querySelector('[type="submit"]');
         form.addEventListener('submit', () => {

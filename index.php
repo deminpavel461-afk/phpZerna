@@ -9,11 +9,16 @@ require __DIR__ . '/app/core/http.php';
 require __DIR__ . '/app/models/content.php';
 require __DIR__ . '/app/models/admin.php';
 require __DIR__ . '/app/models/landing-copy.php';
+require __DIR__ . '/app/models/orders.php';
 require __DIR__ . '/app/validators/content.php';
 require __DIR__ . '/app/validators/landing-copy.php';
+require __DIR__ . '/app/validators/orders.php';
 require __DIR__ . '/app/services/images.php';
 require __DIR__ . '/app/controllers/admin.php';
 require __DIR__ . '/app/controllers/landing.php';
+require __DIR__ . '/app/controllers/orders.php';
+require __DIR__ . '/app/controllers/admin-orders.php';
+require __DIR__ . '/app/controllers/privacy.php';
 
 $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/') ?: '/';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -26,11 +31,20 @@ try {
         serveImage($path);
     } elseif ($path === '/admin' || str_starts_with($path, '/admin/')) {
         handleAdmin(openDatabase(), $path, $method === 'HEAD' ? 'GET' : $method);
-    } elseif (in_array($path, ['/', '/index.php', '/llms.txt'], true) && $method === 'POST') {
+    } elseif ($path === '/orders') {
+        if ($method === 'POST') {
+            acceptDeliveryOrder();
+        } else {
+            header('Allow: POST');
+            http_response_code(405);
+        }
+    } elseif (in_array($path, ['/', '/index.php', '/llms.txt', '/privacy'], true) && $method === 'POST') {
         header('Allow: GET, HEAD');
         http_response_code(405);
     } elseif ($path === '/llms.txt') {
         showLlms(openDatabase());
+    } elseif ($path === '/privacy') {
+        showPrivacyPolicy();
     } elseif ($path === '/' || $path === '/index.php') {
         showLanding(openDatabase());
     } elseif ($path === '/index.html') {
@@ -39,7 +53,9 @@ try {
         http_response_code(404);
     }
 } catch (Throwable $error) {
-    error_log((string) $error);
+    error_log(str_starts_with($path, '/admin/orders')
+        ? 'Delivery order administration failed (' . get_class($error) . ').'
+        : (string) $error);
     http_response_code(503);
     header('Content-Type: text/plain; charset=UTF-8');
     echo 'Страница временно недоступна.';

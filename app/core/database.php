@@ -55,6 +55,14 @@ function initializeDatabase(PDO $database): void
             $database->exec('INSERT INTO landing_copy (id) VALUES (1)');
             $database->exec('PRAGMA user_version = 5');
         }
+        if ($version < 6) {
+            $database->exec(file_get_contents(dirname(__DIR__) . '/migrations/delivery-orders.sql'));
+            $database->exec('PRAGMA user_version = 6');
+        }
+        if ($version < 7) {
+            $database->exec('ALTER TABLE orders ADD COLUMN delivery_fee INTEGER CHECK (delivery_fee >= 0)');
+            $database->exec('PRAGMA user_version = 7');
+        }
         $database->exec('COMMIT');
     } catch (Throwable $error) {
         $database->exec('ROLLBACK');

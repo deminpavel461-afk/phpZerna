@@ -131,10 +131,6 @@
     --order-form-bg: var(--paper);
     --order-input-bg: #fcf7e9;
     --order-input-border: #a0a18e;
-    --order-option-bg: var(--sage-light);
-    --order-option-hover-bg: #d8e3d4;
-    --order-option-active-bg: var(--green-dark);
-    --order-option-active-text: var(--paper);
 }
 
 .dark-mode {

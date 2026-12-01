@@ -1,0 +1,107 @@
+.admin__main--orders-board {
+    width: min(100% - 2rem, 78rem);
+}
+
+.admin-order-board {
+    display: grid;
+    align-items: start;
+    gap: var(--space-3);
+}
+
+.admin-order-board__hint {
+    margin-block: 0 var(--space-4);
+}
+
+.admin-order-board__column {
+    min-inline-size: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--radius-card);
+    background: var(--admin-muted-surface);
+}
+
+.admin-order-board__column.is-drop-target {
+    border-color: var(--admin-focus);
+    outline: 2px dashed var(--admin-focus);
+    outline-offset: -4px;
+}
+
+.admin-order-board__heading,
+.admin-order-board__card-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+}
+
+.admin-order-board__heading {
+    margin: 0 0 var(--space-3);
+    font: var(--weight-display) var(--type-card) / var(--leading-display) var(--font-display);
+}
+
+.admin-order-board__count {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--radius-button);
+    background: var(--admin-surface);
+    font: var(--weight-strong) var(--type-sm) / var(--leading-body) var(--font-body);
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-order-board__empty {
+    margin: 0;
+    padding-block: var(--space-3);
+}
+
+.admin-order-board__list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-order-board__card {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--radius-button);
+    background: var(--admin-surface);
+    overflow-wrap: anywhere;
+}
+
+.admin-order-board__card[draggable="true"] {
+    cursor: grab;
+}
+
+.admin-order-board__card[draggable="true"]:active {
+    cursor: grabbing;
+}
+
+.admin-order-board__name {
+    margin: 0;
+}
+
+.admin-order-board__time {
+    font-size: var(--type-sm);
+}
+
+.admin-order-board__button {
+    inline-size: 100%;
+}
+
+@media (min-width: 42rem) {
+    .admin-order-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 64rem) {
+    .admin-order-board {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: stretch;
+    }
+}

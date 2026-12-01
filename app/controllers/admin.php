@@ -16,12 +16,13 @@ function startAdminSession(): void
     $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 }
 
-function showAdmin(string $page, string $title, array $data = []): void
+function showAdmin(PDO $database, string $page, string $title, array $data = []): void
 {
     $notice = $_SESSION['notice'] ?? '';
     unset($_SESSION['notice']);
     render('admin/layout', $data + [
         'page' => $page, 'title' => $title, 'notice' => $notice, 'csrf' => $_SESSION['csrf'], 'errors' => [],
+        'newOrderCount' => isset($data['section']) ? countNewOrders($database) : 0,
     ]);
 }
 
@@ -37,7 +38,7 @@ function handleAdmin(PDO $database, string $path, string $method): void
             return;
         }
         http_response_code(403);
-        showAdmin('error', 'Обновите страницу', ['message' => 'Срок действия формы истёк. Откройте панель и повторите действие.']);
+        showAdmin($database, 'error', 'Обновите страницу', ['message' => 'Срок действия формы истёк. Откройте панель и повторите действие.']);
         return;
     }
     if (!$authorized) {
@@ -62,7 +63,7 @@ function handleAdmin(PDO $database, string $path, string $method): void
                 $errors['password'] = 'Проверьте пароль и попробуйте снова.';
             }
         }
-        showAdmin('login', 'Вход в админ-панель', ['errors' => $errors]);
+        showAdmin($database, 'login', 'Вход в админ-панель', ['errors' => $errors]);
         return;
     }
     $_SESSION['last_active'] = time();
@@ -80,6 +81,19 @@ function handleAdmin(PDO $database, string $path, string $method): void
     }
     if ($path === '/admin/password') {
         editAdminPassword($database, $method, $hash);
+        return;
+    }
+    if ($path === '/admin/orders') {
+        if ($method !== 'GET') {
+            header('Allow: GET, HEAD');
+            http_response_code(405);
+        } else {
+            showAdminOrders($database);
+        }
+        return;
+    }
+    if (preg_match('~^/admin/orders/([1-9][0-9]*)$~D', $path, $matches)) {
+        showAdminOrder($database, filter_var($matches[1], FILTER_VALIDATE_INT) ?: 0, $method);
         return;
     }
     if ($path === '/admin/landing') {
@@ -149,7 +163,7 @@ function handleAdmin(PDO $database, string $path, string $method): void
                     : groupMenuItems($items, getMenuSubcategories($database), $selectedCategory);
                 $data = ['groups' => $groups, 'search' => $search, 'hasUncategorized' => (bool) $uncategorized];
             }
-            showAdmin($section === 'menu' ? 'menu' : 'items', $section === 'menu' ? 'Меню кофейни' : 'Каталог товаров', $data + [
+            showAdmin($database, $section === 'menu' ? 'menu' : 'items', $section === 'menu' ? 'Меню кофейни' : 'Каталог товаров', $data + [
                 'section' => $section, 'items' => $items, 'variants' => getVariants($database),
                 'categories' => $categories, 'selectedCategory' => $selectedCategory,
             ]);
@@ -164,7 +178,7 @@ function handleAdmin(PDO $database, string $path, string $method): void
         }
     }
     http_response_code(404);
-    showAdmin('error', 'Страница не найдена', ['message' => 'Вернитесь к списку разделов.']);
+    showAdmin($database, 'error', 'Страница не найдена', ['message' => 'Вернитесь к списку разделов.']);
 }
 
 function importMenuBatch(PDO $database, string $method): void
@@ -230,7 +244,7 @@ function importMenuBatch(PDO $database, string $method): void
             http_response_code(422);
         }
     }
-    showAdmin('menu-import', 'Пакетное добавление позиций', [
+    showAdmin($database, 'menu-import', 'Пакетное добавление позиций', [
         'section' => 'menu', 'categories' => $categories, 'files' => $files,
         'source' => $source, 'visible' => $visible, 'listUrl' => $listUrl,
         'preview' => $messages ? [] : $rows, 'messages' => $messages,
@@ -317,7 +331,7 @@ function editMenuSubcategory(PDO $database, int $id, string $method): void
     $group = $id ? ($groups[$category][$id] ?? null) : ['name' => '', 'position' => 100];
     if ($group === null) {
         http_response_code(404);
-        showAdmin('error', 'Подкатегория не найдена', ['section' => 'menu', 'message' => 'Откройте подкатегорию из списка меню.']);
+        showAdmin($database, 'error', 'Подкатегория не найдена', ['section' => 'menu', 'message' => 'Откройте подкатегорию из списка меню.']);
         return;
     }
     $listUrl = '/admin/menu?category=' . rawurlencode($category);
@@ -339,7 +353,7 @@ function editMenuSubcategory(PDO $database, int $id, string $method): void
         }
         http_response_code(422);
     }
-    showAdmin('menu-subcategory', $id ? 'Настройка подкатегории' : 'Новая подкатегория', [
+    showAdmin($database, 'menu-subcategory', $id ? 'Настройка подкатегории' : 'Новая подкатегория', [
         'section' => 'menu', 'group' => $group, 'categoryName' => $categories[$category],
         'listUrl' => $listUrl, 'errors' => $errors,
     ]);
@@ -416,7 +430,7 @@ function editAdminPassword(PDO $database, string $method, string $hash): void
                 } else {
                     $newHash = password_hash($password, PASSWORD_ARGON2ID);
                     if (!changeAdminHash($database, $hash, $newHash)) {
-                        showAdminConflict('password');
+                        showAdminConflict($database, 'password');
                         return;
                     }
                     session_regenerate_id(true);
@@ -429,7 +443,7 @@ function editAdminPassword(PDO $database, string $method, string $hash): void
         }
         http_response_code($status);
     }
-    showAdmin('password', 'Смена пароля', ['section' => 'password', 'errors' => $errors]);
+    showAdmin($database, 'password', 'Смена пароля', ['section' => 'password', 'errors' => $errors]);
 }
 
 function editContacts(PDO $database, string $method): void
@@ -448,7 +462,7 @@ function editContacts(PDO $database, string $method): void
                 $contacts['map_image'] = $upload ?? $previous;
                 if (!saveContacts($database, $contacts, $hours, (int) postText('revision'))) {
                     removeUploadedImage($upload ?? '');
-                    showAdminConflict('contacts');
+                    showAdminConflict($database, 'contacts');
                     return;
                 }
                 if ($upload !== null) {
@@ -465,7 +479,7 @@ function editContacts(PDO $database, string $method): void
         }
         http_response_code(422);
     }
-    showAdmin('contacts', 'Контакты и часы работы', [
+    showAdmin($database, 'contacts', 'Контакты и часы работы', [
         'section' => 'contacts', 'contacts' => $contacts, 'hours' => $hours, 'days' => getDayNames(), 'errors' => $errors,
         'revision' => $method === 'POST' ? (int) postText('revision') : $revision,
     ]);
@@ -479,7 +493,7 @@ function editItem(PDO $database, string $section, int $id, string $method, array
     ];
     if (!$item) {
         http_response_code(404);
-        showAdmin('error', 'Позиция не найдена', ['message' => 'Откройте меню или каталог и выберите позицию из списка.']);
+        showAdmin($database, 'error', 'Позиция не найдена', ['message' => 'Откройте меню или каталог и выберите позицию из списка.']);
         return;
     }
     $listUrl = '/admin/' . $section;
@@ -508,7 +522,7 @@ function editItem(PDO $database, string $section, int $id, string $method, array
                 $savedId = saveItem($database, $section, $id, $item, $variants, (int) postText('revision'));
                 if ($savedId === null) {
                     removeUploadedImage($upload ?? '');
-                    showAdminConflict($section);
+                    showAdminConflict($database, $section);
                     return;
                 }
                 if ($upload !== null) {
@@ -526,17 +540,17 @@ function editItem(PDO $database, string $section, int $id, string $method, array
         }
         http_response_code(422);
     }
-    showAdmin('item', $id ? 'Редактирование позиции' : 'Новая позиция', [
+    showAdmin($database, 'item', $id ? 'Редактирование позиции' : 'Новая позиция', [
         'section' => $section, 'item' => $item, 'categories' => $categories, 'rows' => $rows ?: [['', '']],
         'subcategories' => $subcategories,
         'errors' => $errors, 'revision' => $method === 'POST' ? (int) postText('revision') : $revision, 'listUrl' => $listUrl,
     ]);
 }
 
-function showAdminConflict(string $section): void
+function showAdminConflict(PDO $database, string $section): void
 {
     http_response_code(409);
-    showAdmin('error', 'Данные уже изменились', [
+    showAdmin($database, 'error', 'Данные уже изменились', [
         'section' => $section, 'message' => 'Откройте раздел заново, сверьте опубликованные данные и повторите правку.',
     ]);
 }

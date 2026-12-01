@@ -63,7 +63,7 @@
                         <p class="hero__description">Печной круассан, кофе за 2 минуты и розетка у каждого столика. Забирайте с собой или оставайтесь работать.</p>
                         <div class="actions">
                             <a class="button button--light button--animated" href="#menu">Посмотреть меню <img src="assets/icons/arrow-down.svg" alt="" width="18" height="18"></a>
-                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                            <a class="button" href="#menu" data-cart-open aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
                         </div>
                     </div>
                     <img class="hero__image" src="assets/images/hero-625w.webp" srcset="assets/images/hero-625w.webp 625w, assets/images/hero.webp 1250w" sizes="(max-width: 54rem) 91vw, (max-width: 90rem) 43vw, 610px" alt="Кофе и круассан на столике у окна кофейни" width="1250" height="1042" fetchpriority="high">
@@ -179,7 +179,7 @@
                         <p>Позиции и цены приведены для примера.<span class="menu__feedback" data-cart-feedback role="status"></span></p>
                         <div class="actions">
                             <button class="button button--light" type="button" disabled aria-describedby="phone-note">Позвонить <img src="assets/icons/phone.svg" alt="" width="18" height="18"></button>
-                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                            <a class="button" href="#menu" data-cart-open aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
                         </div>
                     </div>
                 </div>
@@ -352,23 +352,18 @@
                     <ul class="cart__items" data-cart-items></ul>
                     <p class="cart__total" aria-live="polite">Сумма позиций <strong data-cart-total>0 ₽</strong></p>
                     <form class="cart__form" data-demo-form aria-describedby="cart-note">
-                        <fieldset class="cart__methods">
-                            <legend>Как получить заказ</legend>
-                            <label><input type="radio" name="cart-method" value="preorder" checked> Предзаказ</label>
-                            <label><input type="radio" name="cart-method" value="delivery"> Доставка</label>
-                        </fieldset>
                         <div class="order-form__fields">
-                            <label class="order-form__field">Имя <input type="text" autocomplete="name" placeholder="Как к вам обращаться"></label>
+                            <label class="order-form__field">Имя <input type="text" autocomplete="given-name"></label>
+                            <label class="order-form__field">Фамилия <input type="text" autocomplete="family-name"></label>
                             <label class="order-form__field">Телефон <input type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"></label>
-                            <label class="order-form__field" data-cart-field="preorder">Дата самовывоза <input type="date"></label>
-                            <label class="order-form__field" data-cart-field="preorder">Время самовывоза <input type="time"></label>
-                            <label class="order-form__field order-form__field--wide" data-cart-field="delivery" hidden>Адрес доставки
-                                <input type="text" autocomplete="street-address" placeholder="Улица, дом, квартира" disabled>
+                            <label class="order-form__field">Электронная почта <input type="email" autocomplete="email"></label>
+                            <label class="order-form__field order-form__field--wide">Адрес доставки
+                                <input type="text" autocomplete="street-address" placeholder="Улица, дом, квартира">
                             </label>
                             <label class="order-form__field order-form__field--wide">Комментарий <textarea rows="2" placeholder="Необязательно"></textarea></label>
                         </div>
                         <div class="order-form__footer">
-                            <p id="cart-note">Демонстрационная корзина. Отправка будет доступна после подключения приёма заказов.</p>
+                            <p id="cart-note">В демонстрационной корзине заказы не отправляются.</p>
                             <button class="button" type="button" disabled>Отправить заказ</button>
                         </div>
                     </form>

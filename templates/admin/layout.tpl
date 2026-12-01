@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/admin.css')) ?>">
     <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/blocks/admin.css')) ?>">
     <script src="<?= escape(versionedAsset('/assets/js/modules/admin.js')) ?>" defer></script>
+    <?php if ($page === 'orders-board'): ?>
+        <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/blocks/admin-order-board.css')) ?>">
+        <script src="<?= escape(versionedAsset('/assets/js/modules/orders-board.js')) ?>" defer></script>
+    <?php endif; ?>
     <?php if ($page === 'menu'): ?>
         <script src="<?= escape(versionedAsset('/assets/js/modules/menu-reorder.js')) ?>" defer></script>
         <script src="<?= escape(versionedAsset('/assets/js/modules/menu-actions.js')) ?>" defer></script>
@@ -27,13 +31,16 @@
         </div>
         <?php if (isset($section)): ?>
             <nav class="admin__nav" aria-label="Разделы админ-панели">
-                <?php foreach (['menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга', 'password' => 'Пароль'] as $key => $label): ?>
-                    <a href="/admin/<?= escape($key) ?>" <?= $section === $key ? 'aria-current="page"' : '' ?>><?= escape($label) ?></a>
+                <?php foreach (['orders' => 'Заказы', 'menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга', 'password' => 'Пароль'] as $key => $label): ?>
+                    <a href="/admin/<?= escape($key) ?>" <?= $section === $key ? 'aria-current="page"' : '' ?>
+                        <?php if ($key === 'orders'): ?>aria-label="Заказы, новых <?= escape($newOrderCount) ?>"<?php endif; ?>>
+                        <?= escape($key === 'orders' ? $label . ' (' . $newOrderCount . ')' : $label) ?>
+                    </a>
                 <?php endforeach; ?>
             </nav>
         <?php endif; ?>
     </header>
-    <main class="admin__main">
+    <main class="admin__main<?= $page === 'orders-board' ? ' admin__main--orders-board' : '' ?>">
         <h1><?= escape($title) ?></h1>
         <?php if ($notice !== ''): ?><p class="admin__notice" role="status"><?= escape($notice) ?></p><?php endif; ?>
         <?php if ($errors): ?>

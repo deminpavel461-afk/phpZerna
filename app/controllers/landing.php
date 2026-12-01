@@ -96,6 +96,11 @@ function showLanding(PDO $database, ?string $editorCsrf = null): void
         }
     }
     $editor = $editorCsrf !== null;
+    $privacyUrl = getenv('ZERNA_PRIVACY_URL') ?: '';
+    if (!preg_match('~^/(?!/)[a-zA-Z0-9/_.-]+$~D', $privacyUrl)
+        && !(filter_var($privacyUrl, FILTER_VALIDATE_URL) && str_starts_with($privacyUrl, 'https://'))) {
+        $privacyUrl = '/privacy';
+    }
     if (!$editor) {
         header('Cache-Control: no-cache');
     }
@@ -113,6 +118,7 @@ function showLanding(PDO $database, ?string $editorCsrf = null): void
         'menuGroups' => $menuGroups, 'catalogItems' => $items['catalog'] ?? [],
         'menuCategories' => $menuCategories, 'catalogCategories' => itemCategories('catalog'),
         'landingText' => $landingText, 'editor' => $editor, 'editorCsrf' => $editorCsrf, 'editorRevision' => $copy['revision'],
+        'privacyUrl' => $privacyUrl, 'deliveryFee' => ORDER_DELIVERY_FEE,
     ]);
 }
 

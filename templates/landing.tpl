@@ -17,7 +17,7 @@
         <script src="<?= escape(versionedAsset('/assets/js/modules/landing-editor.js')) ?>" defer></script>
     <?php else: ?>
         <script src="/assets/js/modules/section-navigation.js" defer></script>
-        <script src="/assets/js/modules/cart.js" defer></script>
+        <script src="<?= escape(versionedAsset('/assets/js/modules/cart.js')) ?>" defer></script>
     <?php endif; ?>
 </head>
 <body id="top"<?= $editor ? ' class="landing-edit-mode"' : '' ?>>
@@ -73,7 +73,7 @@
                         <p class="hero__description"><?= $landingText('hero.description') ?></p>
                         <div class="actions">
                             <a class="button button--light button--animated" href="#menu">Посмотреть меню <img src="/assets/icons/arrow-down.svg" alt="" width="18" height="18"></a>
-                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                            <a class="button" href="#menu" data-cart-open aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
                         </div>
                     </div>
                     <img class="hero__image" src="/assets/images/hero-625w.webp" srcset="/assets/images/hero-625w.webp 625w, /assets/images/hero.webp 1250w" sizes="(max-width: 54rem) 91vw, (max-width: 90rem) 43vw, 610px" alt="Кофе и круассан на столике у окна кофейни" width="1250" height="1042" fetchpriority="high">
@@ -147,10 +147,10 @@
                         <p>Меню пока пусто.</p>
                     <?php endif; ?>
                     <div class="menu__footer">
-                        <p>Отправка заказов пока недоступна.<span class="menu__feedback" data-cart-feedback role="status"></span></p>
+                        <p>Доставка стоит <?= escape(rubles($deliveryFee)) ?>. Время доставки подтвердит администратор.<span class="menu__feedback" data-cart-feedback role="status"></span></p>
                         <div class="actions">
                             <?php render('components/phone-button', compact('phone', 'phoneHref')); ?>
-                            <a class="button" href="#menu" data-cart-open="delivery" aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                            <a class="button" href="#menu" data-cart-open aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
                         </div>
                     </div>
                 </div>
@@ -334,6 +334,7 @@
                     <a href="#menu">Меню</a>
                     <?php if ($catalogItems): ?><a href="#catalog">Каталог</a><?php endif; ?>
                     <a href="#visit">Контакты</a>
+                    <a href="<?= escape($privacyUrl) ?>">Политика конфиденциальности</a>
                 </nav>
             </div>
         </footer>
@@ -347,40 +348,80 @@
                     <p>Корзина пуста.</p>
                     <a class="button button--light" href="#menu" data-cart-menu>Перейти к меню</a>
                 </div>
+                <?php if (!$editor): ?>
+                    <div data-cart-success hidden>
+                        <h3 tabindex="-1" data-cart-success-title></h3>
+                        <p>Администратор свяжется с вами, чтобы подтвердить доставку.</p>
+                    </div>
+                <?php endif; ?>
                 <div data-cart-filled hidden>
                     <ul class="cart__items" data-cart-items></ul>
-                    <p class="cart__total" aria-live="polite">Сумма позиций <strong data-cart-total>0 ₽</strong></p>
-                    <form class="cart__form" data-demo-form aria-describedby="cart-note">
-                        <fieldset class="cart__methods">
-                            <legend>Как получить заказ</legend>
-                            <label><input type="radio" name="cart-method" value="preorder" checked> Предзаказ</label>
-                            <label><input type="radio" name="cart-method" value="delivery"> Доставка</label>
-                        </fieldset>
+                    <div class="cart__totals" aria-live="polite">
+                        <p class="cart__total">Сумма позиций <strong data-cart-total>0 ₽</strong></p>
+                        <?php if (!$editor): ?>
+                            <div data-cart-delivery-summary="<?= escape($deliveryFee) ?>">
+                                <p class="cart__total">Доставка <strong><?= escape(rubles($deliveryFee)) ?></strong></p>
+                                <p class="cart__total">Итого <strong data-cart-grand-total></strong></p>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <form class="cart__form" method="post" <?= $editor ? 'data-demo-form' : 'action="/orders" data-delivery-form' ?> aria-describedby="cart-note">
                         <div class="order-form__fields">
-                            <label class="order-form__field">Имя <input type="text" autocomplete="name" placeholder="Как к вам обращаться"></label>
-                            <label class="order-form__field">Телефон <input type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"></label>
-                            <label class="order-form__field" data-cart-field="preorder">Дата самовывоза <input type="date"></label>
-                            <label class="order-form__field" data-cart-field="preorder">Время самовывоза <input type="time"></label>
-                            <label class="order-form__field order-form__field--wide" data-cart-field="delivery" hidden>Адрес доставки
-                                <input type="text" autocomplete="street-address" placeholder="Улица, дом, квартира" disabled>
+                            <div class="order-form__field">
+                                <label for="cart-first-name">Имя</label>
+                                <input id="cart-first-name" name="first_name" autocomplete="given-name" maxlength="80" required aria-describedby="cart-first-name-error">
+                                <span class="cart__error" id="cart-first-name-error" data-delivery-error="first_name" hidden></span>
+                            </div>
+                            <div class="order-form__field">
+                                <label for="cart-last-name">Фамилия</label>
+                                <input id="cart-last-name" name="last_name" autocomplete="family-name" maxlength="80" required aria-describedby="cart-last-name-error">
+                                <span class="cart__error" id="cart-last-name-error" data-delivery-error="last_name" hidden></span>
+                            </div>
+                            <div class="order-form__field">
+                                <label for="cart-phone">Телефон</label>
+                                <input id="cart-phone" name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="+7 (___) ___-__-__" required aria-describedby="cart-phone-error">
+                                <span class="cart__error" id="cart-phone-error" data-delivery-error="phone" hidden></span>
+                            </div>
+                            <div class="order-form__field">
+                                <label for="cart-email">Электронная почта</label>
+                                <input id="cart-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="cart-email-error">
+                                <span class="cart__error" id="cart-email-error" data-delivery-error="email" hidden></span>
+                            </div>
+                            <div class="order-form__field order-form__field--wide">
+                                <label for="cart-address">Адрес доставки</label>
+                                <input id="cart-address" name="address" autocomplete="street-address" maxlength="300" placeholder="Улица, дом, квартира" required aria-describedby="cart-address-error">
+                                <span class="cart__error" id="cart-address-error" data-delivery-error="address" hidden></span>
+                            </div>
+                            <label class="order-form__field order-form__field--wide">Комментарий
+                                <textarea name="comment" rows="2" maxlength="500" placeholder="Необязательно" aria-describedby="cart-comment-error"></textarea>
+                                <span class="cart__error" id="cart-comment-error" data-delivery-error="comment" hidden></span>
                             </label>
-                            <label class="order-form__field order-form__field--wide">Комментарий <textarea rows="2" placeholder="Необязательно"></textarea></label>
                         </div>
                         <div class="order-form__footer">
-                            <p id="cart-note">Демонстрационная корзина. Отправка будет доступна после подключения приёма заказов.</p>
-                            <button class="button" type="button" disabled>Отправить заказ</button>
+                            <div id="cart-note">
+                                <?php if ($editor): ?>
+                                    <p>Демонстрационная форма доставки.</p>
+                                <?php else: ?>
+                                    <p>Администратор подтвердит время доставки.</p>
+                                    <p><a href="<?= escape($privacyUrl) ?>" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a></p>
+                                <?php endif; ?>
+                            </div>
+                            <button class="button" type="submit" data-cart-submit disabled>Отправить заказ</button>
                         </div>
+                        <p class="cart__feedback" data-cart-progress role="status"></p>
+                        <p class="cart__feedback cart__error" data-cart-error role="alert" tabindex="-1"></p>
                     </form>
                 </div>
             </div>
         </dialog>
         <template data-cart-row>
             <li class="cart__row">
-                <div><strong data-cart-name></strong><span class="cart__unit" data-cart-unit></span></div>
+                <div><strong data-cart-name></strong><span class="cart__unit" data-cart-unit></span><span class="cart__error" data-cart-row-notice hidden></span></div>
                 <div class="cart__quantity">
                     <button class="button button--light" type="button" data-cart-step="-1">−</button>
                     <span data-cart-quantity></span>
                     <button class="button button--light" type="button" data-cart-step="1">+</button>
+                    <button class="button button--light" type="button" data-cart-remove hidden>Убрать</button>
                 </div>
                 <strong class="cart__subtotal" data-cart-subtotal></strong>
             </li>
