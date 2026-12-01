@@ -297,26 +297,52 @@
                         <img src="/assets/icons/coffee.svg" alt="" width="44" height="44">
                         <p class="order__hours"><?= escape($hours) ?></p>
                     </div>
-                    <form class="order-form" data-demo-form aria-describedby="order-note">
-                        <fieldset class="order-form__fieldset">
+                    <form class="order-form" action="/bookings#order" method="post" aria-describedby="order-note">
+                        <input type="hidden" name="request_key" value="<?= escape($bookingForm['key']) ?>">
+                        <?php $bookingErrors = $bookingForm['errors']; ?>
+                        <?php if ($bookingErrors): ?>
+                            <ul role="alert">
+                                <?php foreach ($bookingErrors as $key => $message): ?>
+                                    <li id="booking-error-<?= escape($key) ?>"><?= escape($message) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php elseif ($bookingReceived): ?>
+                            <p role="status">Мы получили заявку. Сотрудник позвонит вам, чтобы согласовать бронь.</p>
+                        <?php endif; ?>
+                        <fieldset class="order-form__fieldset" <?= $bookingEnabled ? '' : 'disabled' ?>>
                             <legend class="order-form__legend">Бронь столика</legend>
                             <div class="order-form__fields">
                                 <label class="order-form__field" for="order-name">Имя
-                                    <input type="text" id="order-name" autocomplete="name" placeholder="Как к вам обращаться">
+                                    <input type="text" id="order-name" name="name" autocomplete="name" placeholder="Как к вам обращаться"
+                                        required maxlength="80" value="<?= escape($bookingForm['values']['name'] ?? '') ?>"
+                                        <?= isset($bookingErrors['name']) ? 'aria-invalid="true" aria-describedby="booking-error-name"' : '' ?>>
                                 </label>
                                 <label class="order-form__field" for="order-phone">Телефон
-                                    <input type="tel" id="order-phone" autocomplete="tel" placeholder="+7 (___) ___-__-__">
+                                    <input type="tel" id="order-phone" name="phone" autocomplete="tel" placeholder="+7 (___) ___-__-__"
+                                        required maxlength="32" value="<?= escape($bookingForm['values']['phone'] ?? '') ?>"
+                                        <?= isset($bookingErrors['phone']) ? 'aria-invalid="true" aria-describedby="booking-error-phone"' : '' ?>>
                                 </label>
-                                <label class="order-form__field" for="reservation-date">Дата и время <input type="datetime-local" id="reservation-date"></label>
-                                <label class="order-form__field" for="reservation-count">Количество гостей <input type="number" id="reservation-count" min="1" step="1" inputmode="numeric" placeholder="Укажите число гостей"></label>
+                                <label class="order-form__field" for="reservation-date">Дата и время в Санкт-Петербурге
+                                    <input type="datetime-local" id="reservation-date" name="date" required
+                                        value="<?= escape($bookingForm['values']['date'] ?? '') ?>"
+                                        <?= isset($bookingErrors['date']) ? 'aria-invalid="true" aria-describedby="booking-error-date"' : '' ?>>
+                                </label>
+                                <label class="order-form__field" for="reservation-count">Количество гостей
+                                    <input type="number" id="reservation-count" name="guests" required min="1" max="99" step="1" inputmode="numeric"
+                                        value="<?= escape($bookingForm['values']['guests'] ?? '') ?>"
+                                        <?= isset($bookingErrors['guests']) ? 'aria-invalid="true" aria-describedby="booking-error-guests"' : '' ?>>
+                                </label>
                             </div>
                             <label class="order-form__field" for="order-comment">Комментарий
-                                <textarea id="order-comment" rows="2" placeholder="Необязательно"></textarea>
+                                <textarea id="order-comment" name="comment" rows="2" maxlength="500" placeholder="Необязательно"
+                                    <?= isset($bookingErrors['comment']) ? 'aria-invalid="true" aria-describedby="booking-error-comment"' : '' ?>><?= escape($bookingForm['values']['comment'] ?? '') ?></textarea>
                             </label>
                         </fieldset>
                         <div class="order-form__footer">
-                            <p id="order-note">Демонстрационная форма. Отправка будет доступна после подключения приёма заявок.</p>
-                            <button class="button button--animated" type="button" disabled>Отправить заявку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></button>
+                            <p id="order-note"><?php if ($bookingEnabled): ?>
+                                Сотрудник подтвердит бронь по телефону. <a href="<?= escape($privacyUrl) ?>">Политика обработки данных</a>.
+                            <?php else: ?>Форма брони временно недоступна.<?php endif; ?></p>
+                            <button class="button button--animated" type="submit" <?= $bookingEnabled ? '' : 'disabled' ?>>Отправить заявку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></button>
                         </div>
                     </form>
                 </div>

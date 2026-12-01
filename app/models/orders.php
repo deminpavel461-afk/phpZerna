@@ -77,6 +77,7 @@ function persistDeliveryOrder(PDO $database, string $key, string $fingerprint, a
         $insert->execute([$number, ...$row]);
     }
     $database->prepare("INSERT INTO order_events (order_id, status, created_at) VALUES (?, 'new', ?)")->execute([$number, $now]);
+    queueDeliveryMail($database, $number, $now);
     return [201, ['number' => $number]];
 }
 
@@ -161,6 +162,13 @@ function listActiveOrders(PDO $database, array $statuses): array
     return $statement->fetchAll();
 }
 
+function getOrderItems(PDO $database, int $id): array
+{
+    $items = $database->prepare('SELECT name, volume, unit_price, quantity FROM order_items WHERE order_id = ? ORDER BY id');
+    $items->execute([$id]);
+    return $items->fetchAll();
+}
+
 function getOrder(PDO $database, int $id): array|false
 {
     $database->beginTransaction();
@@ -170,9 +178,7 @@ function getOrder(PDO $database, int $id): array|false
         $statement->execute([$id]);
         $order = $statement->fetch();
         if ($order) {
-            $items = $database->prepare('SELECT name, volume, unit_price, quantity FROM order_items WHERE order_id = ? ORDER BY id');
-            $items->execute([$id]);
-            $order['items'] = $items->fetchAll();
+            $order['items'] = getOrderItems($database, $id);
             $events = $database->prepare('SELECT status, message, created_at FROM order_events WHERE order_id = ? ORDER BY id');
             $events->execute([$id]);
             $order['events'] = $events->fetchAll();

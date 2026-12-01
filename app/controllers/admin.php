@@ -83,6 +83,10 @@ function handleAdmin(PDO $database, string $path, string $method): void
         editAdminPassword($database, $method, $hash);
         return;
     }
+    if ($path === '/admin/mail') {
+        editMailSettings($database, $method);
+        return;
+    }
     if ($path === '/admin/orders') {
         if ($method !== 'GET') {
             header('Allow: GET, HEAD');

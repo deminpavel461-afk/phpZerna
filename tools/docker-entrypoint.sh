@@ -14,6 +14,14 @@ if [ "${1:-}" = apache2-foreground ]; then
             sleep 3600
         done
     ) &
+    (
+        while :; do
+            if ! runuser -u www-data -- php /var/www/html/bin/send-mail.php; then
+                printf '%s\n' 'Mail worker failed. Retrying in 15 seconds.' >&2
+            fi
+            sleep 15
+        done
+    ) &
 fi
 
 exec docker-php-entrypoint "$@"

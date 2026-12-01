@@ -12,10 +12,7 @@ function sendOrderResponse(int $status, array $data): void
 
 function acceptDeliveryOrder(): void
 {
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || getenv('ZERNA_HTTPS') === '1';
-    $site = ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '');
-    if (isset($_SERVER['HTTP_SEC_FETCH_SITE']) && $_SERVER['HTTP_SEC_FETCH_SITE'] !== 'same-origin'
-        || isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== $site) {
+    if (!isSameOriginSubmission()) {
         sendOrderResponse(403, ['errors' => ['form' => 'Откройте форму заказа на сайте кофейни.']]);
         return;
     }

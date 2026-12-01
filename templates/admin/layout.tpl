@@ -31,7 +31,7 @@
         </div>
         <?php if (isset($section)): ?>
             <nav class="admin__nav" aria-label="Разделы админ-панели">
-                <?php foreach (['orders' => 'Заказы', 'menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга', 'password' => 'Пароль'] as $key => $label): ?>
+                <?php foreach (['orders' => 'Заказы', 'menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга', 'mail' => 'Почта', 'password' => 'Пароль'] as $key => $label): ?>
                     <a href="/admin/<?= escape($key) ?>" <?= $section === $key ? 'aria-current="page"' : '' ?>
                         <?php if ($key === 'orders'): ?>aria-label="Заказы, новых <?= escape($newOrderCount) ?>"<?php endif; ?>>
                         <?= escape($key === 'orders' ? $label . ' (' . $newOrderCount . ')' : $label) ?>

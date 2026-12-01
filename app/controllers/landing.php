@@ -61,7 +61,7 @@ function preparePublicImage(string $source): array
     return $image;
 }
 
-function showLanding(PDO $database, ?string $editorCsrf = null): void
+function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingForm = []): void
 {
     $database->beginTransaction();
     $contacts = getContacts($database);
@@ -71,6 +71,7 @@ function showLanding(PDO $database, ?string $editorCsrf = null): void
     $catalog = getItems($database, 'catalog', true);
     $variants = getVariants($database);
     $copy = getLandingCopy($database);
+    $bookingEnabled = $editorCsrf === null && mailEnabled(getMailSettings($database));
     $database->commit();
     $address = $contacts['city'] . ', ' . $contacts['street'];
     $description = 'Кофейня «Зерна». Кофе и выпечка. ' . $address . '. ' . $hours . '.';
@@ -102,7 +103,7 @@ function showLanding(PDO $database, ?string $editorCsrf = null): void
         $privacyUrl = '/privacy';
     }
     if (!$editor) {
-        header('Cache-Control: no-cache');
+        header('Cache-Control: ' . ($bookingForm ? 'no-store' : 'no-cache'));
     }
     $fields = require dirname(__DIR__) . '/landing-copy.php';
     $landingText = static function (string $key) use ($copy, $fields, $editor): string {
@@ -119,6 +120,9 @@ function showLanding(PDO $database, ?string $editorCsrf = null): void
         'menuCategories' => $menuCategories, 'catalogCategories' => itemCategories('catalog'),
         'landingText' => $landingText, 'editor' => $editor, 'editorCsrf' => $editorCsrf, 'editorRevision' => $copy['revision'],
         'privacyUrl' => $privacyUrl, 'deliveryFee' => ORDER_DELIVERY_FEE,
+        'bookingEnabled' => $bookingEnabled,
+        'bookingReceived' => !$editor && ($_GET['booking'] ?? null) === 'received',
+        'bookingForm' => $bookingForm + ['key' => bin2hex(random_bytes(16)), 'values' => [], 'errors' => []],
     ]);
 }
 

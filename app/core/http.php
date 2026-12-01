@@ -34,3 +34,11 @@ function rubles(int $price): string
 {
     return number_format($price, 0, ',', ' ') . ' ₽';
 }
+
+function isSameOriginSubmission(): bool
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || getenv('ZERNA_HTTPS') === '1';
+    $site = ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '');
+    return (!isset($_SERVER['HTTP_SEC_FETCH_SITE']) || $_SERVER['HTTP_SEC_FETCH_SITE'] === 'same-origin')
+        && (!isset($_SERVER['HTTP_ORIGIN']) || $_SERVER['HTTP_ORIGIN'] === $site);
+}

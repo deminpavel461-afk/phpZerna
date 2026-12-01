@@ -10,14 +10,19 @@ require __DIR__ . '/app/models/content.php';
 require __DIR__ . '/app/models/admin.php';
 require __DIR__ . '/app/models/landing-copy.php';
 require __DIR__ . '/app/models/orders.php';
+require __DIR__ . '/app/models/mail.php';
 require __DIR__ . '/app/validators/content.php';
 require __DIR__ . '/app/validators/landing-copy.php';
 require __DIR__ . '/app/validators/orders.php';
+require __DIR__ . '/app/validators/bookings.php';
 require __DIR__ . '/app/services/images.php';
+require __DIR__ . '/app/services/mail.php';
 require __DIR__ . '/app/controllers/admin.php';
 require __DIR__ . '/app/controllers/landing.php';
 require __DIR__ . '/app/controllers/orders.php';
+require __DIR__ . '/app/controllers/bookings.php';
 require __DIR__ . '/app/controllers/admin-orders.php';
+require __DIR__ . '/app/controllers/admin-mail.php';
 require __DIR__ . '/app/controllers/privacy.php';
 
 $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/') ?: '/';
@@ -38,6 +43,13 @@ try {
             header('Allow: POST');
             http_response_code(405);
         }
+    } elseif ($path === '/bookings') {
+        if ($method === 'POST') {
+            acceptBooking(openDatabase());
+        } else {
+            header('Allow: POST');
+            http_response_code(405);
+        }
     } elseif (in_array($path, ['/', '/index.php', '/llms.txt', '/privacy'], true) && $method === 'POST') {
         header('Allow: GET, HEAD');
         http_response_code(405);
@@ -53,8 +65,8 @@ try {
         http_response_code(404);
     }
 } catch (Throwable $error) {
-    error_log(str_starts_with($path, '/admin/orders')
-        ? 'Delivery order administration failed (' . get_class($error) . ').'
+    error_log(str_starts_with($path, '/admin/orders') || in_array($path, ['/admin/mail', '/bookings'], true)
+        ? 'Request processing failed (' . get_class($error) . ').'
         : (string) $error);
     http_response_code(503);
     header('Content-Type: text/plain; charset=UTF-8');

@@ -63,6 +63,10 @@ function initializeDatabase(PDO $database): void
             $database->exec('ALTER TABLE orders ADD COLUMN delivery_fee INTEGER CHECK (delivery_fee >= 0)');
             $database->exec('PRAGMA user_version = 7');
         }
+        if ($version < 8) {
+            $database->exec(file_get_contents(dirname(__DIR__) . '/migrations/mail.sql'));
+            $database->exec('PRAGMA user_version = 8');
+        }
         $database->exec('COMMIT');
     } catch (Throwable $error) {
         $database->exec('ROLLBACK');
