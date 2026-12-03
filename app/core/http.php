@@ -18,6 +18,26 @@ function versionedAsset(string $path): string
     return $path . '?v=' . filemtime(dirname(__DIR__, 2) . $path);
 }
 
+function versionedStylesheetImports(string $entry): array
+{
+    $source = file_get_contents(dirname(__DIR__, 2) . $entry);
+    if ($source === false) {
+        return [versionedAsset($entry)];
+    }
+
+    $source = preg_replace('~/\*.*?\*/~s', '', $source);
+    $import = <<<'REGEX'
+~^\h*@import\h+url\(\h*(['"]?)\./([a-z0-9_/-]+\.css)\1\h*\)\h*;\h*\r?$~mi
+REGEX;
+    if (!preg_match_all($import, $source, $matches) || trim(preg_replace($import, '', $source)) !== '') {
+        return [versionedAsset($entry)];
+    }
+
+    $directory = dirname($entry);
+
+    return array_map(static fn (string $path): string => versionedAsset($directory . '/' . $path), $matches[2]);
+}
+
 function redirect(string $location): never
 {
     header('Location: ' . $location, true, 303);

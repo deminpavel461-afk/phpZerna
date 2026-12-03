@@ -138,3 +138,65 @@
     --wordmark-accent: #f1ad7b;
     --outline: #f0c6a3;
 }
+
+.landing-page {
+    --page-edge: var(--page-bg);
+    --page-margin: 0px;
+    --page-width: 70rem;
+    --container-gutter: clamp(1.125rem, 5vw, 3.5rem);
+    --container-width: 63rem;
+    --radius-panel: 0px;
+    --radius-card: 0.875rem;
+    --radius-small: 0.625rem;
+    --radius-pill: 1.5rem;
+    --radius-button: var(--radius-pill);
+    --font-heading: Lora, Georgia, serif;
+    --landing-heading-weight: 500;
+    --type-hero: clamp(2rem, 4.2vw, 2.9375rem);
+    --type-section: clamp(1.625rem, 3.05vw, 2.125rem);
+    --type-card: 1.125rem;
+    --type-lg: 1rem;
+    --leading-display: 1.16;
+    --tracking-display: -0.025em;
+    --header-height: 4.5rem;
+    --cart-highlight-border: #a33b34;
+    --cart-highlight-shadow: #b3343959;
+    --header-compact-height: 3.75rem;
+    --hero-height: 26.875rem;
+    --process-height: 24.375rem;
+    --section-divider-wave: clamp(1.125rem, 3vw, 2.5rem);
+    --section-divider-gap: clamp(1.5rem, 4vw, 3rem);
+    --section-divider-bean-width: 1.125rem;
+    --section-divider-bean-height: 0.75rem;
+    --menu-photo-width: 6.5rem;
+    --menu-photo-height: 4.75rem;
+    --menu-card-height: 5.625rem;
+    --menu-name-size: var(--type-md);
+    --menu-card-padding: 0.4375rem;
+    --menu-volume-width: 2.625rem;
+    --menu-volume-height: 1.5625rem;
+    --menu-volume-font-size: 0.6875rem;
+    --button-height: var(--tap-size);
+    --button-bg: var(--green-dark);
+    --button-gradient: none;
+    --button-text: var(--paper);
+    --button-hover-bg: var(--green);
+    --button-active-bg: var(--green-dark);
+    --button-light-hover-bg: var(--sage-light);
+    --button-light-active-bg: var(--sage);
+    --footer-bg: var(--green-dark);
+    --reviews-bg: var(--sage-light);
+    --order-bg: var(--page-bg);
+    --order-input-bg: var(--paper);
+    --order-input-border: #939784;
+}
+
+@media (max-width: 48rem) {
+    .landing-page {
+        --menu-photo-width: 4.6875rem;
+        --menu-photo-height: 3.5625rem;
+        --menu-card-height: 4.3125rem;
+        --menu-name-size: 0.875rem;
+        --menu-card-padding: 0.375rem;
+    }
+}

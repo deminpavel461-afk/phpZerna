@@ -112,7 +112,7 @@ function build() {
     }
 
     if ([...files.keys()].some((file) => file.startsWith('assets/icons/'))) include('assets/icons/LICENSE.txt');
-    for (const font of ['nunito', 'manrope']) {
+    for (const font of ['nunito', 'manrope', 'lora']) {
         if (files.has(`assets/fonts/${font}.ttf`)) include(`assets/fonts/${font}-OFL.txt`);
     }
     files.set('index.html', html);

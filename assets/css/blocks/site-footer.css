@@ -26,3 +26,14 @@
     font-weight: var(--weight-strong);
     text-underline-offset: var(--space-1);
 }
+
+.landing-page .site-footer__inner {
+    padding-block: var(--space-6);
+}
+
+.site-footer__details {
+    flex-basis: 100%;
+    padding-block-start: var(--space-3);
+    border-block-start: var(--stroke) solid var(--green);
+    font-size: var(--type-xs);
+}

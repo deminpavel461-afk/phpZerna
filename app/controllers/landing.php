@@ -116,6 +116,7 @@ function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingFo
             . '" data-limit="' . escape($field['limit']) . '" data-label="' . escape($field['label']) . '">' . $text . '</span>';
     };
     render('landing', compact('contacts', 'hours', 'address', 'description', 'phone', 'phoneHref', 'mapImage') + [
+        'landingStyles' => versionedStylesheetImports('/assets/css/main.css'),
         'menuGroups' => $menuGroups, 'catalogItems' => $items['catalog'] ?? [],
         'menuCategories' => $menuCategories, 'catalogCategories' => itemCategories('catalog'),
         'landingText' => $landingText, 'editor' => $editor, 'editorCsrf' => $editorCsrf, 'editorRevision' => $copy['revision'],

@@ -43,3 +43,18 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.landing-page .visit {
+    background: var(--sage-light);
+    border-block-start: var(--stroke) solid var(--line);
+}
+
+.landing-page .visit__details {
+    gap: var(--space-2);
+    margin-block: var(--space-3) var(--space-5);
+}
+
+.landing-page .visit__map-link {
+    overflow: clip;
+    border-radius: var(--radius-small);
+}

@@ -1,32 +1,82 @@
-.menu__groups,
+.menu__groups {
+    margin-block: var(--space-4) var(--space-5);
+}
+
 .menu__family {
     display: grid;
-    gap: var(--space-7);
+    gap: var(--space-4);
 }
 
-.menu__groups {
-    margin-block: var(--space-7);
+.menu__family:has(.menu__subnav:not([hidden])) {
+    grid-template-columns: minmax(9rem, 20%) minmax(0, 1fr);
+    align-items: start;
 }
 
-.menu__group-title {
-    margin: 0 0 var(--space-3);
-    font-family: var(--font-display);
-    font-size: var(--type-card);
-    overflow-wrap: anywhere;
+.menu__subnav {
+    display: grid;
+    border-block-start: var(--stroke) solid var(--line);
 }
 
-.menu__group .menu__grid {
-    grid-template-columns: repeat(auto-fill, min(100%, var(--menu-group-card-width)));
-    inline-size: 100%;
-    margin: 0;
-}
-
-.menu__panel--managed:has(.menu__filter-input:checked) .menu__group .menu__item {
-    grid-column: auto;
-}
-
+.menu__subnav[hidden],
+.menu__group[hidden],
 .menu__panel:has(#menu-coffee:checked) .menu__family:not(.menu__family--coffee),
 .menu__panel:has(#menu-bakery:checked) .menu__family:not(.menu__family--bakery),
 .menu__panel:has(#menu-desserts:checked) .menu__family:not(.menu__family--desserts) {
     display: none;
+}
+
+.menu__subnav a {
+    display: flex;
+    min-block-size: var(--tap-size);
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+    border-block-end: var(--stroke) solid var(--line);
+    color: var(--green-dark);
+    font-size: var(--type-sm);
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+.menu__subnav a:is(:hover, [aria-current]) {
+    background: var(--sage-light);
+}
+
+.menu__group-title {
+    margin-block-end: var(--space-3);
+    color: var(--green-dark);
+    font: var(--weight-medium) var(--type-sm) / 1.3 var(--font-body);
+    overflow-wrap: anywhere;
+}
+
+.menu__group:not([hidden]) + .menu__group {
+    margin-block-start: var(--space-6);
+}
+
+.menu__group .menu__grid {
+    margin: 0;
+}
+
+.menu__grid--scroll {
+    position: relative;
+    max-block-size: var(--menu-scroll-height, none);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+@media (width < 1060px) {
+    .menu__family:has(.menu__subnav:not([hidden])) {
+        grid-template-columns: minmax(0, clamp(5.25rem, 21%, 10rem)) minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+
+    .menu__subnav a,
+    .menu__group-title {
+        font-size: var(--type-xs);
+        overflow-wrap: anywhere;
+    }
+
+    .menu__subnav a {
+        padding-inline: var(--space-2);
+    }
 }

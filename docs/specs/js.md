@@ -8,7 +8,7 @@
 ## Стек
 
 - Нативный JavaScript (ES2020+)
-- ES modules (`import` / `export`)
+- Отдельные скрипты с `defer` и локальной областью видимости
 - Без jQuery
 - Без React / Vue / Angular и любых фронтенд-фреймворков
 - Без TypeScript
@@ -20,143 +20,39 @@
 
 ## Структура файлов
 
-Весь JavaScript лежит в:
-
-```
-assets/js/
-├── main.js              ← точка входа, импортирует и инициализирует все модули
-├── modules/
-│   ├── modal.js         ← логика модального окна
-│   ├── tabs.js          ← логика вкладок
-│   ├── accordion.js     ← логика аккордеона / раскрывающихся блоков
-│   ├── form.js          ← общее поведение форм (отклик валидации, состояния)
-│   ├── upload.js        ← интерфейс загрузки файлов
-│   ├── rich-text.js     ← текстовое поле с панелью оформления
-│   ├── notify.js        ← уведомления / всплывающие сообщения
-│   └── ...              ← по одному файлу на функциональность
-```
-
-Правила:
-
-- Один файл — одна ответственность
-- Один модуль — одна фича или компонент
-- Не смешивать несвязанную логику в одном файле
-- `main.js` только импортирует и вызывает init-функции — своей логики в нём нет
-- Новая функциональность — новый файл модуля
-
----
-
-## main.js
-
-`main.js` — единственная точка входа, подключённая в HTML.
-Он импортирует все модули и инициализирует их.
-
-```js
-import { initModal } from './modules/modal.js';
-import { initTabs } from './modules/tabs.js';
-import { initAccordion } from './modules/accordion.js';
-import { initForms } from './modules/form.js';
-import { initUpload } from './modules/upload.js';
-import { initRichText } from './modules/rich-text.js';
-
-document.addEventListener('DOMContentLoaded', () => {
-	initModal();
-	initTabs();
-	initAccordion();
-	initForms();
-	initUpload();
-	initRichText();
-});
-```
-
-Правила:
-
-- Все init-вызовы — внутри `DOMContentLoaded`
-- В `main.js` нет встроенной логики — только импорты и init-вызовы
-- Каждый модуль сам проверяет, есть ли его элементы на странице, прежде чем работать
+Код лежит в `assets/js/modules/`, по одному файлу на функциональность.
+Например, `cart.js` отвечает за корзину, а `landing-editor.js` за правки лендинга.
+PHP-шаблон подключает скрипты только на нужных страницах. `defer` позволяет
+обращаться к DOM при запуске файла. Оборачивай скрипт в IIFE или используй другую
+локальную область видимости. Проверяй наличие DOM-элементов перед инициализацией.
 
 ## Сборка
 
-В статической версии классические скрипты с `defer` объединяются в
-`dist/assets/js/main.js` по [правилам публикации](../deployment.md).
+PHP-сайт загружает скрипты из `assets/js/modules/`. Для файлов, подключённых
+через `versionedAsset()`, версия URL зависит от времени изменения файла.
 
-### PHP-этап (`assets/build/main.js`)
-
-Страницы не грузят `main.js` и его модули по одному: `bin/build-assets.php`
-собирает граф импортов от `main.js` в `assets/build/main.js`, каждый модуль —
-в своей области видимости, а `asset('assets/js/main.js')` отдаёт его с хэшем
-содержимого `?v=`. Билд хранится в git и коммитится вместе с изменением
-(`docs/modules/assets-build.md`, D-12).
-
-- Модуль попадает в билд, только если его импортирует `main.js` или
-  другой импортированный модуль
-- Импорты и экспорты — только в формах, которые понимает сборщик, с начала
-  строки:
-    - `import { a, b as c } from './x.js';` (фигурные скобки на несколько строк — можно), `import './x.js';`
-    - `export function`, `export async function`, `export const`, `export class`
-    - ленивая загрузка — `import('./path.js')` со строковым литералом, не с переменной;
-      файл остаётся отдельным и получает свой `?v=`
-- Не поддерживается, сборка падает с указанием файла и строки: `export default`,
-  `export { … }`, `export … from`, `import x from`, `import * as`,
-  `export let` / `export var`, `import()` с переменной, `import.meta`,
-  циклические импорты
-- `assets/build/` руками не правится никогда. В dev билд пересобирается при
-  открытии страницы; перед коммитом запусти `php bin/build-assets.php`
-
----
+Для статического демо `node tools/build-dist.cjs` берёт локальные скрипты
+с `defer` из `index.html`, объединяет их в `dist/assets/js/main.js` и
+проверяет синтаксис. Эти скрипты должны оставаться совместимыми с обычной
+загрузкой без `type="module"`. Подробности есть в [правилах публикации](../deployment.md).
 
 ## Структура модуля
 
-Каждый модуль строится по этому образцу:
-
 ```js
-// modules/modal.js
+(() => {
+    const panel = document.querySelector('[data-example-panel]');
+    if (!panel) return;
 
-/**
- * Модальное окно — открытие, закрытие, ловушка фокуса, работа с клавиатуры.
- */
+    const button = panel.querySelector('[data-example-toggle]');
+    const content = panel.querySelector('[data-example-content]');
+    if (!button || !content) return;
 
-export function initModal() {
-	const triggers = document.querySelectorAll('[data-modal]');
-	if (!triggers.length) return;
-
-	triggers.forEach((trigger) => {
-		trigger.addEventListener('click', () =>
-			openModal(trigger.dataset.modal),
-		);
-	});
-
-	document.addEventListener('keydown', (e) => {
-		if (e.key === 'Escape') closeAllModals();
-	});
-}
-
-function openModal(id) {
-	const modal = document.getElementById(id);
-	if (!modal) return;
-	modal.removeAttribute('hidden');
-	modal.setAttribute('aria-modal', 'true');
-	trapFocus(modal);
-}
-
-function closeAllModals() {
-	document.querySelectorAll('[role="dialog"]').forEach((modal) => {
-		modal.setAttribute('hidden', '');
-		modal.removeAttribute('aria-modal');
-	});
-}
-
-function trapFocus(element) {
-	// реализация ловушки фокуса
-}
+    button.addEventListener('click', () => {
+        content.hidden = !content.hidden;
+        button.setAttribute('aria-expanded', String(!content.hidden));
+    });
+})();
 ```
-
-Правила:
-
-- Каждый модуль экспортирует одну главную функцию `init*`
-- Внутренние вспомогательные функции не экспортируются, если не используются где-то ещё
-- В начале модуль защищается от отсутствующих DOM-элементов: `if (!element) return;`
-- Каждый модуль самодостаточен — не зависит от глобальных переменных других модулей
 
 ---
 
@@ -332,7 +228,7 @@ document.removeEventListener('keydown', handleKeydown);
 ```js
 // modules/form.js
 
-export function initForms() {
+function initForms() {
 	const forms = document.querySelectorAll('[data-form]');
 	if (!forms.length) return;
 
@@ -375,6 +271,8 @@ function setFormLoading(form, state) {
 	btn.setAttribute('aria-busy', String(state));
 }
 
+initForms();
+
 function showFormErrors(form, errors = {}) {
 	Object.entries(errors).forEach(([field, message]) => {
 		const input = form.querySelector(`[name="${field}"]`);
@@ -393,8 +291,8 @@ function showFormErrors(form, errors = {}) {
 - Все асинхронные запросы — через `fetch`, без XMLHttpRequest
 - Всегда `async/await` — без голых цепочек `.then()`
 - `fetch` всегда оборачиваем в `try/catch`
-- Перед чтением данных всегда проверяем `response.ok`
-- Всегда обрабатываем состояние загрузки (блокируем кнопку, показываем спиннер)
+- Проверяем HTTP-статус перед обработкой успешного ответа. Если маршрут возвращает ошибки полей в JSON, читаем их в ветке ошибки.
+- Пока запрос выполняется, блокируем повторное действие и показываем состояние ожидания.
 - Ошибки всегда обрабатываем аккуратно — с видимым пользователю откликом
 
 ```js
@@ -414,74 +312,28 @@ async function fetchData(url, options = {}) {
 }
 ```
 
-Сервер отвечает в формате JSON.
-Ответ сервера — `{ success: true, data: {...} }` или `{ success: false, errors: {...} }`.
+Для новых JSON-маршрутов используем `{ success: true, data }` при успехе
+и `{ success: false, errors }` при ошибках валидации. У существующих
+маршрутов сохраняем формат, на который рассчитывает JS:
+
+- `POST /orders` возвращает номер заказа в `data.number` или ошибки в `errors`.
+- Изменения меню используют короткий ответ `{ success }`.
+- `POST /admin/landing` возвращает `{ revision, changes }` или `{ error, fields? }`.
+- Некоторые операции админки и форма брони отвечают HTML или перенаправлением.
 
 ---
 
-## Текст с оформлением
+## Визуальный редактор
 
-Поле с оформлением — свой модуль из прототипов, `modules/rich-text.js`
-с панелью `format-bar`. WYSIWYG-библиотеки не используются.
+Скрипт `landing-editor.js` редактирует размеченные фрагменты как обычный
+текст. Публикация отправляет изменённые значения по ключам вместе с ревизией.
+Ограничения ввода и экранирование описаны в [спецификации PHP](php.md#редактор-и-контент).
 
-Правила:
+## Сообщения о результате
 
-- Панель даёт только: абзац, H2, H3, цитату, жирный, курсив, подчёркнутый,
-  зачёркнутый, код в строке, ссылку, маркированный и нумерованный списки, разделитель
-- Вставленный контент вставляется как обычный текст
-- HTML поля синхронизируется в скрытый `<input>` и отправляется вместе с формой
-- Очистка в JS — удобство, а не защита: сервер чистит HTML
-  по белому списку при каждом сохранении (`docs/specs/php.md`, «Редактор и контент»)
-- Логику текста с оформлением не смешивать с формами и другими модулями
-
----
-
-## Уведомления / всплывающие сообщения
-
-Сообщения для пользователя (успех, ошибка, информация) идут через центральный модуль notify:
-
-```js
-// modules/notify.js
-
-export function initNotify() {
-	// при необходимости подготовить контейнер при инициализации
-}
-
-export function notify(message, type = 'info') {
-	const container = getOrCreateContainer();
-	const toast = createToast(message, type);
-	container.appendChild(toast);
-
-	setTimeout(() => toast.remove(), 4000);
-}
-
-function getOrCreateContainer() {
-	let container = document.getElementById('notify-container');
-	if (!container) {
-		container = document.createElement('div');
-		container.id = 'notify-container';
-		container.setAttribute('aria-live', 'polite');
-		container.setAttribute('aria-atomic', 'false');
-		document.body.appendChild(container);
-	}
-	return container;
-}
-
-function createToast(message, type) {
-	const toast = document.createElement('div');
-	toast.className = `notify notify--${type}`;
-	toast.textContent = message;
-	toast.setAttribute('role', 'status');
-	return toast;
-}
-```
-
-Правила:
-
-- Все уведомления на странице — через `notify.js`
-- У контейнера уведомлений обязателен `aria-live="polite"`
-- Всплывающие сообщения исчезают сами по таймауту
-- Не используем `alert()`, `confirm()` и `prompt()`
+- Статус сохранения или отправки показываем рядом с действием через `role="status"`.
+- Ошибки полей связываем с ними через `aria-describedby`. Для ошибки всей операции подходит видимый блок с `role="alert"`.
+- Для подтверждения используем `<dialog>`. Диалоги `alert()`, `confirm()` и `prompt()` не используем.
 
 ---
 
@@ -491,7 +343,7 @@ function createToast(message, type) {
 
 - Ошибки никогда не глушим молча — всегда логируем или показываем
 - `console.error()` — для неожиданных технических ошибок
-- Ошибки для пользователя — через `notify()` или отклик в самой форме
+- Ошибку показываем в форме или в видимом статусе рядом с действием.
 - Не показываем пользователю стек вызовов и внутренние ошибки
 - Аккуратно обрабатываем сбои сети (нет интернета, сервер недоступен)
 
@@ -508,7 +360,7 @@ try {
 	await fetchData('/api/posts');
 } catch (err) {
 	console.error('Failed to load posts:', err);
-	notify('Не удалось загрузить записи. Попробуйте ещё раз.', 'error');
+	status.textContent = 'Не удалось загрузить записи. Попробуйте ещё раз.';
 }
 ```
 
@@ -563,19 +415,16 @@ function closeModal(modal) {
 ИИ обязан:
 
 - выносить каждую новую функциональность в отдельный файл модуля в `assets/js/modules/`
-- экспортировать функцию `init*` из каждого модуля
-- импортировать и вызывать все init-функции в `main.js`
-- в начале каждой init-функции защищаться от отсутствующих DOM-элементов
+- подключать скрипт с `defer` на нужной странице
+- перед инициализацией проверять наличие DOM-элементов
 - использовать `const` и `let` — никогда `var`
 - использовать `async/await` для всех асинхронных операций
 - оборачивать вызовы fetch в `try/catch`
 - использовать атрибуты `data-*` как JS-хуки — не классы оформления
 - синхронизировать ARIA-атрибуты состояния с изменениями состояния в JS
-- оборачивать вызовы в `main.js` в `DOMContentLoaded`
 
 ИИ не должен:
 
-- писать логику прямо в `main.js`
 - смешивать несколько фич в одном файле модуля
 - использовать jQuery или любой JS-фреймворк
 - использовать инлайн-обработчики событий в HTML
@@ -593,8 +442,7 @@ function closeModal(modal) {
 JavaScript готов, когда:
 
 - каждая фича живёт в своём файле модуля в `assets/js/modules/`
-- каждый модуль экспортирует функцию `init*`
-- все модули импортированы и инициализированы в `main.js` внутри `DOMContentLoaded`
+- нужные скрипты подключены с `defer`, переменные остаются в локальной области видимости
 - модули защищены от отсутствующих элементов на страницах, где они не нужны
 - везде `const` / `let` — никакого `var`
 - нет глобальных переменных и логики вне модулей
@@ -602,5 +450,4 @@ JavaScript готов, когда:
 - ARIA-атрибуты обновляются синхронно с состоянием в JS
 - все интерактивные элементы остаются доступны с клавиатуры
 - `alert()`, `confirm()`, `prompt()` не используются
-- HTML текста с оформлением синхронизируется в скрытый input до отправки формы
 - код читаемый, прямолинейный и поддерживается вручную

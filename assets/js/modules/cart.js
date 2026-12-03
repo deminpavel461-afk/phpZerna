@@ -3,6 +3,7 @@
     if (!cart) return;
 
     const count = document.querySelector('[data-cart-count]');
+    const cartButton = count?.closest('[data-cart-open]');
     const closeButton = cart.querySelector('[data-cart-close]');
     const empty = cart.querySelector('[data-cart-empty]');
     const filled = cart.querySelector('[data-cart-filled]');
@@ -16,18 +17,76 @@
     const submit = cart.querySelector('[data-cart-submit]');
     const progress = cart.querySelector('[data-cart-progress]');
     const feedback = cart.querySelector('[data-cart-error]');
+    const restoreNotice = cart.querySelector('[data-cart-restore-notice]');
     const success = cart.querySelector('[data-cart-success]');
     const successTitle = cart.querySelector('[data-cart-success-title]');
     const fieldErrors = [...cart.querySelectorAll('[data-delivery-error]')];
     const entries = new Map();
     const prices = new Map();
     const quantityLimit = 99;
+    const lineLimit = 100;
+    const storageKey = 'zerna.cart.v1';
     const rubles = new Intl.NumberFormat('ru-RU', {
         style: 'currency', currency: 'RUB', maximumFractionDigits: 0,
     });
     let opener;
     let attempt;
+    let requestKey;
     let sending = false;
+
+    function saveCart() {
+        try {
+            if (entries.size || requestKey) {
+                const items = [...entries].map(([key, entry]) => [key, entry.quantity]);
+                sessionStorage.setItem(storageKey, JSON.stringify({ items, requestKey }));
+            } else {
+                sessionStorage.removeItem(storageKey);
+            }
+        } catch {
+            // The cart still works in memory if browser storage is unavailable.
+        }
+    }
+
+    function restoreCart() {
+        let saved;
+        try {
+            saved = JSON.parse(sessionStorage.getItem(storageKey));
+        } catch {
+            return;
+        }
+        if (!Array.isArray(saved?.items)) return;
+        if (form && typeof saved.requestKey === 'string' && /^[a-f0-9]{32}$/.test(saved.requestKey)) {
+            requestKey = saved.requestKey;
+        }
+        if (!saved.items.length) return;
+
+        const products = new Map();
+        for (const card of cards) {
+            const select = card.querySelector('[data-product-volume]');
+            for (const option of select ? select.options : [null]) {
+                const product = getProduct(card, option);
+                products.set(product.key, product);
+            }
+        }
+
+        let unavailable = false;
+        for (const line of saved.items.slice(0, lineLimit)) {
+            if (!Array.isArray(line)) continue;
+            const [key, quantity] = line;
+            if (!Number.isInteger(quantity) || quantity < 1 || quantity > quantityLimit || entries.has(key)) continue;
+            const product = products.get(key);
+            if (product) {
+                appendProduct(product).quantity = quantity;
+            } else {
+                unavailable = true;
+            }
+        }
+        if (unavailable && restoreNotice) {
+            restoreNotice.textContent = 'Некоторые позиции больше недоступны и убраны из корзины.';
+            restoreNotice.hidden = false;
+        }
+        saveCart();
+    }
 
     function updateSubmit() {
         if (!form) return;
@@ -44,6 +103,7 @@
             updateRow(entry);
         }
         count.textContent = quantity;
+        cartButton?.classList.toggle('is-highlighted', quantity > 0);
         total.textContent = rubles.format(sum);
         if (deliverySummary) grandTotal.textContent = rubles.format(sum + Number(deliverySummary.dataset.cartDeliverySummary));
         empty.hidden = quantity > 0 || Boolean(success && !success.hidden);
@@ -85,8 +145,7 @@
         };
     }
 
-    function getProduct(card) {
-        const option = card.querySelector('[data-product-volume]')?.selectedOptions[0];
+    function getProduct(card, option = card.querySelector('[data-product-volume]')?.selectedOptions[0]) {
         const title = card.querySelector('[data-product-name]').textContent.trim();
         const id = Number(card.dataset.product);
         const volume = option ? Number(option.value) : null;
@@ -101,8 +160,45 @@
         return volume === null ? String(id) : `${id}:${volume}`;
     }
 
+    function addVolumeChoices(select, index) {
+        if (select.options.length < 2 || select.options.length > 3) return;
+
+        const group = document.createElement('fieldset');
+        group.className = 'menu__volumes';
+        const legend = document.createElement('legend');
+        legend.className = 'visually-hidden';
+        legend.textContent = 'Объём напитка';
+        group.append(legend);
+
+        for (const option of select.options) {
+            const label = document.createElement('label');
+            label.className = 'menu__volume-option';
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = `product-volume-${index}`;
+            input.value = option.value;
+            input.className = 'visually-hidden';
+            input.dataset.volumeChoice = '';
+            const caption = document.createElement('span');
+            caption.textContent = option.textContent;
+            label.append(input, caption);
+            group.append(label);
+        }
+
+        select.parentElement.after(group);
+        select.parentElement.classList.add('menu__volume--enhanced');
+        group.addEventListener('change', (event) => {
+            select.value = event.target.value;
+            select.dispatchEvent(new Event('change'));
+            if (!group.getClientRects().length) select.focus();
+        });
+    }
+
     function updateCardQuantity(card) {
-        const { key, name, price } = getProduct(card);
+        const { key, name, price, volume } = getProduct(card);
+        for (const option of card.querySelectorAll('[data-volume-choice]')) {
+            option.checked = Number(option.value) === volume;
+        }
         const quantity = entries.get(key)?.quantity ?? 0;
         const subtract = card.querySelector('[data-cart-subtract]');
         const display = card.querySelector('[data-product-quantity]');
@@ -126,6 +222,15 @@
             entry.row.remove();
         }
         updateTotals();
+        saveCart();
+    }
+
+    function appendProduct(product) {
+        const entry = createEntry(product);
+        entries.set(product.key, entry);
+        entry.row.dataset.cartKey = product.key;
+        items.append(entry.row);
+        return entry;
     }
 
     function addProduct(card) {
@@ -134,15 +239,12 @@
         const { key, name } = product;
         let entry = entries.get(key);
         if (!entry) {
-            if (entries.size >= 100) {
-                feedback.textContent = 'В заказе может быть до 100 строк.';
+            if (entries.size >= lineLimit) {
+                feedback.textContent = `В заказе может быть до ${lineLimit} строк.`;
                 return;
             }
             if (success) success.hidden = true;
-            entry = createEntry(product);
-            entries.set(key, entry);
-            entry.row.dataset.cartKey = key;
-            items.append(entry.row);
+            entry = appendProduct(product);
         }
         if (entry.quantity >= quantityLimit) {
             feedback.textContent = `В корзине уже ${quantityLimit} шт. этой позиции.`;
@@ -152,11 +254,21 @@
         feedback.textContent = `Добавлено: ${name} · ${entry.quantity} шт. в корзине.`;
     }
 
-    for (const card of cards) {
+    for (const [index, card] of cards.entries()) {
         const volume = card.querySelector('[data-product-volume]');
         if (volume) {
+            addVolumeChoices(volume, index);
             const updateVolume = () => updateCardQuantity(card);
-            volume.addEventListener('change', updateVolume);
+            volume.addEventListener('change', () => {
+                for (const matchingCard of cards) {
+                    if (matchingCard.dataset.product !== card.dataset.product) continue;
+                    const matchingVolume = matchingCard.querySelector('[data-product-volume]');
+                    if (matchingVolume) {
+                        matchingVolume.value = volume.value;
+                        updateCardQuantity(matchingCard);
+                    }
+                }
+            });
             window.addEventListener('pageshow', updateVolume);
             updateVolume();
         }
@@ -178,8 +290,9 @@
         });
     }
 
-    document.querySelectorAll('[data-cart-open]').forEach((button) => {
+    document.querySelectorAll('[data-cart-open], [data-cart-open-if-filled]').forEach((button) => {
         button.addEventListener('click', (event) => {
+            if (button.hasAttribute('data-cart-open-if-filled') && !entries.size) return;
             event.preventDefault();
             opener = button;
             cart.showModal();
@@ -190,7 +303,9 @@
     cart.addEventListener('close', () => {
         opener?.focus({ preventScroll: true });
     });
-    cart.querySelector('[data-cart-menu]').addEventListener('click', () => cart.close());
+    cart.querySelectorAll('[data-cart-menu]').forEach((link) => {
+        link.addEventListener('click', () => cart.close());
+    });
 
     items.addEventListener('click', (event) => {
         const button = event.target.closest('[data-cart-step], [data-cart-remove]');
@@ -252,10 +367,11 @@
             feedback.textContent = '';
             fieldErrors.forEach((error) => showFieldError(error));
             if (!attempt) {
-                const requestKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+                requestKey ??= Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
                 const fields = Object.fromEntries(new FormData(form));
                 const items = [...entries.values()].map(({ id, volume, quantity, price }) => ({ id, volume, quantity, price }));
                 attempt = JSON.stringify({ ...fields, request_key: requestKey, items });
+                saveCart();
             }
             sending = true;
             setAttemptState();
@@ -266,14 +382,21 @@
             const result = await response.json();
             if (response.ok && result.success && Number.isInteger(result.data?.number)) {
                 attempt = undefined;
+                requestKey = undefined;
                 entries.clear();
+                saveCart();
                 items.replaceChildren();
                 form.reset();
                 successTitle.textContent = `Заказ №${result.data.number} получен`;
                 success.hidden = false;
+                if (restoreNotice) restoreNotice.hidden = true;
                 focusTarget = successTitle;
             } else if (!response.ok && result.errors) {
-                if (response.status < 500 && response.status !== 429) attempt = undefined;
+                if (response.status < 500 && response.status !== 429) {
+                    attempt = undefined;
+                    requestKey = undefined;
+                    saveCart();
+                }
                 applyMenuChanges(result.changes ?? []);
                 for (const error of fieldErrors) {
                     const message = result.errors[error.dataset.deliveryError];
@@ -304,5 +427,6 @@
             if (error) showFieldError(error);
         });
     }
+    restoreCart();
     updateTotals();
 })();

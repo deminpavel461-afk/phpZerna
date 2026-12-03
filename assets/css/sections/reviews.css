@@ -99,3 +99,8 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.landing-page .reviews__title {
+    color: var(--green-dark);
+    font-weight: var(--weight-medium);
+}

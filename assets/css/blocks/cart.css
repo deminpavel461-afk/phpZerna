@@ -146,3 +146,36 @@ html:has(.cart[open]) {
         padding-inline: var(--space-3);
     }
 }
+
+.landing-page .cart__header h2 {
+    color: var(--green-dark);
+    font-family: var(--font-heading);
+    font-weight: var(--landing-heading-weight);
+}
+
+.landing-page .cart__form-title {
+    margin-block-end: var(--space-3);
+    color: var(--green-dark);
+    font-size: var(--type-card);
+}
+
+.landing-page .cart__quantity .button {
+    border: 0;
+    background: var(--sage-light);
+    color: var(--green-dark);
+}
+
+.landing-page .cart__quantity .button:hover {
+    background: var(--sage);
+}
+
+.landing-page .cart__header {
+    inset-block-start: calc(-1 * var(--space-4));
+    background: var(--sage-light);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-small);
+}
+
+.landing-page .cart__total {
+    padding-block: var(--space-2);
+}

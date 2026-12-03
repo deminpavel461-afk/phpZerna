@@ -10,17 +10,20 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/app-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/app-180.png">
-    <link rel="stylesheet" href="/assets/css/main.css">
+    <?php foreach ($landingStyles as $stylesheet): ?>
+        <link rel="stylesheet" href="<?= escape($stylesheet) ?>">
+    <?php endforeach; ?>
     <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/sections/menu-groups.css')) ?>">
     <?php if ($editor): ?>
         <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/blocks/landing-editor.css')) ?>">
         <script src="<?= escape(versionedAsset('/assets/js/modules/landing-editor.js')) ?>" defer></script>
     <?php else: ?>
-        <script src="/assets/js/modules/section-navigation.js" defer></script>
+        <script src="<?= escape(versionedAsset('/assets/js/modules/section-navigation.js')) ?>" defer></script>
         <script src="<?= escape(versionedAsset('/assets/js/modules/cart.js')) ?>" defer></script>
     <?php endif; ?>
+    <script src="<?= escape(versionedAsset('/assets/js/modules/menu-navigation.js')) ?>" defer></script>
 </head>
-<body id="top"<?= $editor ? ' class="landing-edit-mode"' : '' ?>>
+<body id="top" class="landing-page<?= $editor ? ' landing-edit-mode' : '' ?>">
     <a class="skip-link" href="#main">К содержанию</a>
     <?php if ($editor): ?>
         <?php render('admin/landing-editor', compact('editorCsrf', 'editorRevision')); ?>
@@ -46,7 +49,8 @@
                         <use href="#wordmark-art"/>
                     </svg>
                 </a>
-                <nav class="site-header__nav" aria-label="Разделы лендинга" data-section-nav>
+                <button class="button button--link site-header__toggle" type="button" aria-expanded="false" aria-controls="site-navigation" data-nav-toggle hidden><span class="site-header__burger" aria-hidden="true"></span><span class="visually-hidden">Меню сайта</span></button>
+                <nav class="site-header__nav" id="site-navigation" aria-label="Разделы лендинга" data-section-nav>
                     <a href="#menu">Меню</a>
                     <?php if ($catalogItems): ?><a href="#catalog">Каталог</a><?php endif; ?>
                     <a href="#benefits">Почему у нас</a>
@@ -56,10 +60,8 @@
                     <a class="site-header__reservation" href="#order">Бронь</a>
                 </nav>
                 <div class="site-header__actions">
-                    <a class="button site-header__book" href="#order">Заказать столик <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
-                    <button class="button button--light site-header__cart" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart">
-                        Корзина <span class="site-header__count" data-cart-count>0</span>
-                    </button>
+                    <a class="button button--outline site-header__book" href="#order">Забронировать столик</a>
+                    <span class="site-header__cart-slot" data-cart-dock></span>
                 </div>
             </div>
         </header>
@@ -68,15 +70,77 @@
             <section class="hero" aria-labelledby="hero-title">
                 <div class="container hero__inner">
                     <div class="hero__copy">
-                        <p class="section-label"><?= escape($contacts['city']) ?> · <?= escape($contacts['short_address']) ?></p>
+                        <p class="section-label"><?= escape($contacts['short_address']) ?> · <?= escape($hours) ?></p>
                         <h1 class="hero__title" id="hero-title"><?= $landingText('hero.title') ?></h1>
                         <p class="hero__description"><?= $landingText('hero.description') ?></p>
                         <div class="actions">
-                            <a class="button button--light button--animated" href="#menu">Посмотреть меню <img src="/assets/icons/arrow-down.svg" alt="" width="18" height="18"></a>
-                            <a class="button" href="#menu" data-cart-open aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                            <a class="button" href="#menu">Посмотреть меню</a>
+                            <a class="button button--link" href="#menu" data-cart-open-if-filled>Заказать доставку</a>
                         </div>
                     </div>
-                    <img class="hero__image" src="/assets/images/hero-625w.webp" srcset="/assets/images/hero-625w.webp 625w, /assets/images/hero.webp 1250w" sizes="(max-width: 54rem) 91vw, (max-width: 90rem) 43vw, 610px" alt="Кофе и круассан на столике у окна кофейни" width="1250" height="1042" fetchpriority="high">
+                    <img class="hero__image" src="/assets/images/hero-625w.webp" srcset="/assets/images/hero-625w.webp 625w, /assets/images/hero.webp 1250w" sizes="(max-width: 48rem) 100vw, (max-width: 70rem) 66vw, 740px" alt="Кофе и круассан на столике у окна кофейни" width="1250" height="1042" fetchpriority="high">
+                </div>
+            </section>
+
+            <div class="container hero-links">
+                <a class="button button--link" href="<?= escape($contacts['map_url']) ?>">Построить маршрут</a>
+                <a class="button button--outline" href="#order">Забронировать столик</a>
+            </div>
+
+            <section class="menu section" id="menu" aria-labelledby="menu-title">
+                <div class="container menu__panel menu__panel--managed">
+                    <div class="menu__heading">
+                        <h2 class="section-title" id="menu-title"><?= $landingText('menu.title') ?></h2>
+                        <p class="menu__delivery">Доставка · <?= escape(rubles($deliveryFee)) ?></p>
+                    </div>
+                    <div class="menu__toolbar">
+                        <?php if ($menuGroups): ?>
+                            <fieldset class="menu__filters">
+                                <legend class="visually-hidden">Категория меню</legend>
+                                <?php foreach ($menuGroups as $value => $groups): ?>
+                                    <input class="menu__filter-input visually-hidden" type="radio" name="menu-category" id="menu-<?= escape($value) ?>" value="<?= escape($value) ?>"<?= $value === array_key_first($menuGroups) ? ' checked' : '' ?>>
+                                    <label class="menu__filter" for="menu-<?= escape($value) ?>"><?= escape($menuCategories[$value]) ?></label>
+                                <?php endforeach; ?>
+                            </fieldset>
+                        <?php endif; ?>
+                        <div class="menu__cart-home" data-cart-home>
+                            <button class="button button--light site-header__cart" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart">
+                                Корзина <span class="site-header__count" data-cart-count>0</span>
+                            </button>
+                        </div>
+                    </div>
+                    <?php if ($menuGroups): ?>
+                        <div class="menu__groups" data-menu-groups>
+                            <?php foreach ($menuGroups as $category => $groups): ?>
+                                <div class="menu__family menu__family--<?= escape($category) ?>" data-menu-family>
+                                    <?php if (count($groups) > 1): ?>
+                                        <nav class="menu__subnav" aria-label="Подкатегории меню" data-menu-subnav hidden>
+                                            <?php foreach ($groups as $index => $group): ?>
+                                                <a href="#menu-group-<?= escape($category) ?>-<?= escape($index) ?>"><?= escape($group['name'] ?: 'Другие позиции') ?></a>
+                                            <?php endforeach; ?>
+                                        </nav>
+                                    <?php endif; ?>
+                                    <div class="menu__family-content">
+                                        <?php foreach ($groups as $index => $group): ?>
+                                            <section class="menu__group" id="menu-group-<?= escape($category) ?>-<?= escape($index) ?>" data-menu-group>
+                                                <h3 class="menu__group-title"><?= escape($group['name'] ?: (count($groups) > 1 ? 'Другие позиции' : $menuCategories[$category])) ?></h3>
+                                                <ul class="menu__grid" data-menu-grid aria-label="<?= escape($group['name'] ?: $menuCategories[$category]) ?>">
+                                                    <?php foreach ($group['items'] as $item): ?>
+                                                        <?php render('components/product-card', ['item' => $item, 'section' => 'menu', 'categories' => $menuCategories]); ?>
+                                                    <?php endforeach; ?>
+                                                </ul>
+                                            </section>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <p>Меню пока пусто.</p>
+                    <?php endif; ?>
+                    <?php if ($menuGroups): ?>
+                        <p class="menu__feedback" data-cart-feedback role="status"></p>
+                    <?php endif; ?>
                 </div>
             </section>
 
@@ -90,69 +154,16 @@
                             <p><?= $landingText('benefits.roast.body') ?></p>
                         </li>
                         <li class="benefits__item">
-                            <span class="benefits__icon"><img src="/assets/icons/croissant.svg" alt="" width="28" height="28"></span>
-                            <h3 class="benefits__title"><?= $landingText('benefits.bakery.title') ?></h3>
-                            <p><?= $landingText('benefits.bakery.body') ?></p>
+                            <span class="benefits__icon"><img src="/assets/icons/zap.svg" alt="" width="28" height="28"></span>
+                            <h3 class="benefits__title"><?= $landingText('benefits.speed.title') ?></h3>
+                            <p><?= $landingText('benefits.speed.body') ?></p>
                         </li>
                         <li class="benefits__item">
                             <span class="benefits__icon"><img src="/assets/icons/laptop.svg" alt="" width="28" height="28"></span>
                             <h3 class="benefits__title"><?= $landingText('benefits.work.title') ?></h3>
                             <p><?= $landingText('benefits.work.body') ?></p>
                         </li>
-                        <li class="benefits__item">
-                            <span class="benefits__icon"><img src="/assets/icons/zap.svg" alt="" width="28" height="28"></span>
-                            <h3 class="benefits__title"><?= $landingText('benefits.speed.title') ?></h3>
-                            <p><?= $landingText('benefits.speed.body') ?></p>
-                        </li>
-                        <li class="benefits__item">
-                            <span class="benefits__icon"><img src="/assets/icons/coffee.svg" alt="" width="28" height="28"></span>
-                            <h3 class="benefits__title"><?= $landingText('benefits.loyalty.title') ?></h3>
-                            <p><?= $landingText('benefits.loyalty.body') ?></p>
-                        </li>
                     </ul>
-                </div>
-            </section>
-
-            <section class="menu section" id="menu" aria-labelledby="menu-title">
-                <div class="container menu__panel menu__panel--managed">
-                    <h2 class="section-title" id="menu-title"><?= $landingText('menu.title') ?></h2>
-                    <p class="section-copy"><?= $landingText('menu.intro') ?></p>
-                    <?php if ($menuGroups): ?>
-                        <fieldset class="menu__filters">
-                            <legend class="visually-hidden">Категория меню</legend>
-                            <input class="menu__filter-input visually-hidden" type="radio" name="menu-category" id="menu-all" value="all" checked>
-                            <label class="menu__filter" for="menu-all">Все</label>
-                            <?php foreach ($menuGroups as $value => $groups): ?>
-                                <input class="menu__filter-input visually-hidden" type="radio" name="menu-category" id="menu-<?= escape($value) ?>" value="<?= escape($value) ?>">
-                                <label class="menu__filter" for="menu-<?= escape($value) ?>"><?= escape($menuCategories[$value]) ?></label>
-                            <?php endforeach; ?>
-                        </fieldset>
-                        <div class="menu__groups">
-                            <?php foreach ($menuGroups as $category => $groups): ?>
-                                <div class="menu__family menu__family--<?= escape($category) ?>">
-                                    <?php foreach ($groups as $group): ?>
-                                        <div class="menu__group">
-                                            <h3 class="menu__group-title"><?= escape($group['name'] ?: (count($groups) > 1 ? 'Другие позиции' : $menuCategories[$category])) ?></h3>
-                                            <ul class="menu__grid">
-                                                <?php foreach ($group['items'] as $item): ?>
-                                                    <?php render('components/product-card', ['item' => $item, 'section' => 'menu', 'categories' => $menuCategories]); ?>
-                                                <?php endforeach; ?>
-                                            </ul>
-                                        </div>
-                                    <?php endforeach; ?>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php else: ?>
-                        <p>Меню пока пусто.</p>
-                    <?php endif; ?>
-                    <div class="menu__footer">
-                        <p>Доставка стоит <?= escape(rubles($deliveryFee)) ?>. Время доставки подтвердит администратор.<span class="menu__feedback" data-cart-feedback role="status"></span></p>
-                        <div class="actions">
-                            <?php render('components/phone-button', compact('phone', 'phoneHref')); ?>
-                            <a class="button" href="#menu" data-cart-open aria-haspopup="dialog" aria-controls="cart">Заказать доставку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
-                        </div>
-                    </div>
                 </div>
             </section>
 
@@ -167,7 +178,6 @@
                         </ul>
                         <div class="menu__footer">
                             <span class="menu__feedback" data-cart-feedback role="status"></span>
-                            <button class="button" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart">Открыть корзину</button>
                         </div>
                     </div>
                 </section>
@@ -185,7 +195,7 @@
                             <li><img src="/assets/icons/coffee.svg" alt="" width="30" height="30"> Чашка кофе</li>
                         </ul>
                     </div>
-                    <img class="coffee-process__image" src="/assets/images/roast-zerna-630w.webp" srcset="/assets/images/roast-zerna-630w.webp 630w, /assets/images/roast-zerna.webp 1260w" sizes="(max-width: 51rem) 91vw, (max-width: 90rem) 46vw, 632px" alt="Пачка кофе «Зёрна» с логотипом в виде арочного окна рядом с ростером и обжаренными зёрнами" width="1260" height="840" loading="lazy">
+                    <img class="coffee-process__image" src="/assets/images/roast-zerna-630w.webp" srcset="/assets/images/roast-zerna-630w.webp 630w, /assets/images/roast-zerna.webp 1260w" sizes="(max-width: 48rem) 100vw, (max-width: 70rem) 68vw, 760px" alt="Пачка кофе «Зёрна» с логотипом в виде арочного окна рядом с ростером и обжаренными зёрнами" width="1260" height="840" loading="lazy">
                 </div>
             </section>
 
@@ -268,13 +278,13 @@
                             <?php if ($contacts['landmark'] !== ''): ?><p><img src="/assets/icons/signpost.svg" alt="" width="23" height="23"> <span><?= escape($contacts['landmark']) ?></span></p><?php endif; ?>
                         </address>
                         <div class="actions">
-                            <?php render('components/phone-button', compact('phone', 'phoneHref')); ?>
-                            <a class="button button--light button--animated" href="<?= escape($contacts['map_url']) ?>">Построить маршрут <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></a>
+                            <a class="button" href="<?= escape($contacts['map_url']) ?>">Построить маршрут</a>
+                            <?php if ($phone !== ''): ?>
+                                <?php render('components/phone-button', compact('phone', 'phoneHref')); ?>
+                            <?php endif; ?>
                         </div>
                         <?php if ($phone !== ''): ?>
                             <p class="visit__note"><a href="<?= escape($phoneHref) ?>"><?= escape($phone) ?></a></p>
-                        <?php else: ?>
-                            <p class="visit__note" id="phone-note">Номер телефона уточняется.</p>
                         <?php endif; ?>
                     </div>
                     <?php if ($mapImage): ?>
@@ -294,7 +304,6 @@
                     <div class="order__copy">
                         <h2 class="section-title" id="order-title"><?= $landingText('booking.title') ?></h2>
                         <p class="section-copy"><?= $landingText('booking.intro') ?></p>
-                        <img src="/assets/icons/coffee.svg" alt="" width="44" height="44">
                         <p class="order__hours"><?= escape($hours) ?></p>
                     </div>
                     <form class="order-form" action="/bookings#order" method="post" aria-describedby="order-note">
@@ -342,7 +351,7 @@
                             <p id="order-note"><?php if ($bookingEnabled): ?>
                                 Сотрудник подтвердит бронь по телефону. <a href="<?= escape($privacyUrl) ?>">Политика обработки данных</a>.
                             <?php else: ?>Форма брони временно недоступна.<?php endif; ?></p>
-                            <button class="button button--animated" type="submit" <?= $bookingEnabled ? '' : 'disabled' ?>>Отправить заявку <img src="/assets/icons/arrow-diagonal.svg" alt="" width="18" height="18"></button>
+                            <button class="button" type="submit" <?= $bookingEnabled ? '' : 'disabled' ?>>Отправить заявку</button>
                         </div>
                     </form>
                 </div>
@@ -362,6 +371,7 @@
                     <a href="#visit">Контакты</a>
                     <a href="<?= escape($privacyUrl) ?>">Политика конфиденциальности</a>
                 </nav>
+                <p class="site-footer__details"><?= escape($contacts['short_address']) ?> · <?= escape($hours) ?></p>
             </div>
         </footer>
         <dialog class="cart" id="cart" data-cart aria-labelledby="cart-title">
@@ -370,9 +380,11 @@
                     <h2 id="cart-title">Корзина</h2>
                     <button class="button button--light cart__close" type="button" data-cart-close autofocus>Закрыть</button>
                 </header>
+                <p class="cart__feedback" data-cart-restore-notice role="status" hidden></p>
                 <div data-cart-empty>
-                    <p>Корзина пуста.</p>
-                    <a class="button button--light" href="#menu" data-cart-menu>Перейти к меню</a>
+                    <h3>Корзина пока пуста</h3>
+                    <p>Добавьте кофе, выпечку или десерт из меню.</p>
+                    <a class="button" href="#menu" data-cart-menu>Перейти к меню</a>
                 </div>
                 <?php if (!$editor): ?>
                     <div data-cart-success hidden>
@@ -391,7 +403,9 @@
                             </div>
                         <?php endif; ?>
                     </div>
+                    <a class="button button--link" href="#menu" data-cart-menu>Добавить ещё</a>
                     <form class="cart__form" method="post" <?= $editor ? 'data-demo-form' : 'action="/orders" data-delivery-form' ?> aria-describedby="cart-note">
+                        <h3 class="cart__form-title">Данные для доставки</h3>
                         <div class="order-form__fields">
                             <div class="order-form__field">
                                 <label for="cart-first-name">Имя</label>

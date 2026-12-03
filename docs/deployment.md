@@ -6,7 +6,7 @@
 
 ### Локальный запуск
 
-Из этого каталога, если PHP установлен локально:
+Из корня проекта, если PHP установлен локально:
 
 ```powershell
 php bin/setup.php
@@ -30,7 +30,7 @@ docker compose exec --user www-data webserver php bin/setup.php --set-password
 $env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;$env:Path"
 ```
 
-SQLite и фотографии Docker хранит в томе `zerna_storage` по пути `/var/lib/zerna` внутри контейнера. Команды резервного копирования и смены пароля есть в [инструкции Docker](../../../README.md).
+SQLite и фотографии Docker хранит в томе `zerna_storage` по пути `/var/lib/zerna` внутри контейнера. Команды резервного копирования и смены пароля есть в [инструкции Docker](../../README.md).
 
 Для публикации используйте HTTPS, отключите `display_errors` и настройте `upload_max_filesize` от 8 МБ и `post_max_size` от 10 МБ. Если HTTPS завершается на обратном прокси, задайте `ZERNA_HTTPS=1` в окружении PHP, чтобы сессионный cookie получал флаг Secure.
 

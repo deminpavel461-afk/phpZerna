@@ -12,7 +12,7 @@
                 ? 'Для публикации нужно обновить схему базы данных.'
                 : 'Нажмите на текст в рамке, чтобы изменить его.' ?></p>
             <button class="landing-editor__restore" type="button" data-editor-restore hidden>Вернуть исходный текст</button>
-            <a href="/admin/landing" target="_blank" rel="noopener" data-editor-reopen hidden>Открыть редактор в новой вкладке</a>
+            <a href="/admin/landing" target="_blank" rel="noopener noreferrer" data-editor-reopen hidden>Открыть редактор в новой вкладке</a>
         </div>
         <noscript><p>Для редактирования включите JavaScript.</p></noscript>
     </div>

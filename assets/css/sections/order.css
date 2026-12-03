@@ -64,7 +64,6 @@
     grid-column: 1 / -1;
 }
 
-.menu__volume select,
 .order-form__field input,
 .order-form__field textarea {
     inline-size: 100%;
@@ -109,4 +108,29 @@
     .order-form__fields {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.landing-page .order {
+    padding-block-start: var(--section-space);
+}
+
+.landing-page .order__panel {
+    padding: 0;
+    gap: var(--space-5) var(--space-9);
+}
+
+.landing-page .order__copy {
+    padding: 0;
+}
+
+.landing-page .order__hours {
+    margin-block-start: var(--space-4);
+}
+
+.landing-page .order-form {
+    box-shadow: none;
+}
+
+.landing-page .order-form__legend {
+    margin-block-end: var(--space-3);
 }

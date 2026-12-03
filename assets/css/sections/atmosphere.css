@@ -1,69 +1,94 @@
+.atmosphere {
+    position: relative;
+    padding-block-end: calc(var(--section-space) + var(--space-4));
+}
+
+.atmosphere::before,
+.atmosphere::after {
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+    pointer-events: none;
+    content: "";
+}
+
+.atmosphere::before {
+    inset-block-end: var(--space-5);
+    inline-size: min(100% - var(--container-gutter) * 2, 30rem);
+    block-size: var(--stroke);
+    background: linear-gradient(to right, transparent, var(--sage-deep) 22% 78%, transparent);
+}
+
+.atmosphere::after {
+    inset-block-end: calc(var(--space-5) - var(--section-divider-bean-height) / 2 + var(--stroke) / 2);
+    inline-size: var(--section-divider-bean-width);
+    block-size: var(--section-divider-bean-height);
+    border: var(--stroke) solid var(--green);
+    border-radius: var(--radius-round);
+    background: linear-gradient(105deg, var(--page-bg) 45%, var(--green) 46% 53%, var(--page-bg) 54%);
+    box-shadow: 0 0 0 var(--space-2) var(--page-bg);
+    transform: rotate(-28deg);
+}
+
 .atmosphere__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 1fr));
-    grid-auto-rows: clamp(7rem, 12vw, 10.5rem);
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
     gap: var(--space-4);
-    margin-block-start: var(--space-6);
-}
-
-.atmosphere__tile {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-}
-
-.atmosphere__tile--interior {
-    grid-row: span 2;
-}
-
-.atmosphere__tile--guests {
-    grid-column: span 2;
+    align-items: end;
+    margin-block-start: var(--space-5);
 }
 
 .atmosphere__tile img {
     inline-size: 100%;
-    block-size: 100%;
+    block-size: auto;
+    aspect-ratio: 2.38;
+    border-radius: var(--radius-small);
     object-fit: cover;
 }
 
-.atmosphere__tile figcaption {
-    position: absolute;
-    inset: auto auto var(--space-3) var(--space-3);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-small);
-    background: var(--gallery-caption-bg);
-    font-size: var(--type-xs);
-    font-weight: var(--weight-strong);
+.atmosphere__tile--barista img {
+    aspect-ratio: 2.2;
 }
 
-@media (max-width: 46rem) {
+.atmosphere__tile--display {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.atmosphere__tile--guests {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.atmosphere__tile figcaption {
+    margin-block-start: var(--space-1);
+    color: var(--green-dark);
+    font-size: var(--type-xs);
+}
+
+@media (max-width: 48rem) {
     .atmosphere__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-auto-rows: auto;
+        gap: var(--space-3);
+    }
+
+    .atmosphere__tile--display,
+    .atmosphere__tile--guests {
+        grid-column: auto;
+        grid-row: auto;
     }
 
     .atmosphere__tile--interior,
     .atmosphere__tile--guests {
-        grid-column: span 2;
-        grid-row: auto;
+        grid-column: 1 / -1;
     }
 
     .atmosphere__tile img {
-        aspect-ratio: 1.4;
+        aspect-ratio: 1.72;
     }
 
     .atmosphere__tile--interior img,
     .atmosphere__tile--guests img {
-        aspect-ratio: 1.85;
-    }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-        .atmosphere__tile {
-            animation: appear linear both;
-            animation-timeline: view();
-            animation-range: entry 0% entry 48%;
-        }
+        aspect-ratio: 2.3;
     }
 }

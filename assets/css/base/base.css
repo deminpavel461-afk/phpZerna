@@ -103,3 +103,24 @@ body {
         transform: translateY(0);
     }
 }
+
+.landing-page .section-title {
+    color: var(--green-dark);
+    font-family: var(--font-heading);
+    font-weight: var(--landing-heading-weight);
+}
+
+.landing-page .section-label {
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.landing-page :is(.section-title, .section-copy, .section-label, .card-motion) {
+    animation: none;
+}
+
+.landing-page .card-motion:hover {
+    transform: none;
+    box-shadow: none;
+}

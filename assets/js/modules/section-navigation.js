@@ -3,6 +3,27 @@
     const navigation = header?.querySelector('[data-section-nav]');
     if (!navigation) return;
 
+    const toggle = header.querySelector('[data-nav-toggle]');
+    if (toggle) {
+        toggle.hidden = false;
+        const closeNavigation = () => toggle.setAttribute('aria-expanded', 'false');
+        toggle.addEventListener('click', () => {
+            toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+        });
+        navigation.addEventListener('click', (event) => {
+            if (event.target.closest('a')) closeNavigation();
+        });
+        header.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+                closeNavigation();
+                toggle.focus();
+            }
+        });
+    }
+
+    const cartHome = document.querySelector('[data-cart-home]');
+    const cartDock = header.querySelector('[data-cart-dock]');
+    const cartButton = cartHome?.querySelector('[data-cart-open]');
     const root = document.documentElement;
     const destinations = Array.from(navigation.querySelectorAll('a[href^="#"]'), (link) => ({
         link,
@@ -14,6 +35,15 @@
 
     function updateCurrentSection() {
         frame = null;
+        if (cartButton && cartDock) {
+            const destination = cartHome.getBoundingClientRect().top <= header.getBoundingClientRect().bottom
+                ? cartDock : cartHome;
+            if (cartButton.parentElement !== destination) {
+                const focused = document.activeElement === cartButton;
+                destination.append(cartButton);
+                if (focused) cartButton.focus({ preventScroll: true });
+            }
+        }
         // Match the landing position of native anchor links, with room for subpixel rounding.
         const readingLine = Math.max(scrollOffset, header.getBoundingClientRect().bottom) + 1;
         const current = destinations.find(({ section }) => {

@@ -90,3 +90,29 @@
     20%, 60% { transform: rotate(var(--button-phone-ring-angle)); }
     40%, 80% { transform: rotate(calc(-1 * var(--button-phone-ring-angle))); }
 }
+
+.button--link,
+.button--outline {
+    background: transparent;
+    color: var(--green-dark);
+}
+
+.button--outline {
+    border-color: currentColor;
+}
+
+.button--link:hover,
+.button--outline:hover,
+.button--link:active,
+.button--outline:active {
+    background: var(--sage-light);
+}
+
+.landing-page .button {
+    padding-inline: var(--space-4);
+    font-weight: var(--weight-medium);
+}
+
+.landing-page .menu__step {
+    padding-inline: 0;
+}
