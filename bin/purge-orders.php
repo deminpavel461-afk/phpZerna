@@ -52,7 +52,10 @@ $backups = in_array('--backups', $argv, true);
 $now = time();
 $failed = false;
 try {
-    $count = pruneExpiredOrders(openDatabase(), $now, $apply);
+    $count = withDatabaseMigrationLock(static function () use ($now, $apply): int {
+        $database = openCompatibleDatabase();
+        return $database === null ? 0 : pruneExpiredOrders($database, $now, $apply);
+    }, LOCK_SH);
     echo $apply ? "Deleted orders: {$count}.\n" : "Orders eligible for deletion: {$count}. No records changed.\n";
 } catch (Throwable) {
     fwrite(STDERR, "Could not process order retention.\n");

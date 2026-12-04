@@ -7,14 +7,14 @@ const DATABASE_BACKUP_MAX_AGE = 30 * 86400;
 
 function databaseBackupDirectory(string $group, bool $create = false): ?string
 {
-    if (!in_array($group, ['migrations', 'restores'], true)) {
+    if (!in_array($group, ['migrations', 'restores', 'manual'], true)) {
         throw new InvalidArgumentException('Недопустимая категория копии.');
     }
     $path = realpath(storagePath());
     if ($path === false) {
         throw new DatabaseMigrationException('Хранилище базы недоступно.');
     }
-    foreach (['backups', $group] as $segment) {
+    foreach ($group === 'manual' ? ['backups'] : ['backups', $group] as $segment) {
         $path .= DIRECTORY_SEPARATOR . $segment;
         if (!file_exists($path) && !is_link($path)) {
             if (!$create) {
@@ -37,14 +37,19 @@ function databaseBackupName(string $group, int $from, int $to, string $id, int $
     return "before-$operation-v$from-to-v$to-" . gmdate('Ymd-His', $time) . '-' . $id . '.sqlite';
 }
 
-function resolveDatabaseBackup(string $group, string $name): string
+function databaseBackupPattern(string $group): string
 {
-    $pattern = match ($group) {
+    return match ($group) {
         'migrations' => '/^before-migrate-v[0-9]+-to-v[0-9]+-[0-9]{8}-[0-9]{6}-[a-f0-9]{32}\.sqlite$/D',
         'restores' => '/^before-restore-v[0-9]+-to-v[0-9]+-[0-9]{8}-[0-9]{6}-[a-f0-9]{32}\.sqlite$/D',
+        'manual' => '/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,159}\.sqlite$/D',
         default => throw new InvalidArgumentException('Недопустимая категория копии.'),
     };
+}
 
+function resolveDatabaseBackup(string $group, string $name): string
+{
+    $pattern = databaseBackupPattern($group);
     $directory = databaseBackupDirectory($group);
     if ($directory === null || !preg_match($pattern, $name)) {
         throw new DatabaseMigrationException('Резервная копия не найдена.');
@@ -54,6 +59,23 @@ function resolveDatabaseBackup(string $group, string $name): string
         throw new DatabaseMigrationException('Резервная копия не найдена.');
     }
     return $path;
+}
+
+function listDatabaseBackups(string $group): array
+{
+    $directory = databaseBackupDirectory($group);
+    if ($directory === null) {
+        return [];
+    }
+    $pattern = databaseBackupPattern($group);
+    $copies = [];
+    foreach (new FilesystemIterator($directory, FilesystemIterator::SKIP_DOTS) as $file) {
+        if (!$file->isLink() && $file->isFile() && preg_match($pattern, $file->getFilename())) {
+            $copies[] = ['name' => $file->getFilename(), 'modified' => $file->getMTime()];
+        }
+    }
+    usort($copies, static fn (array $a, array $b): int => $b['modified'] <=> $a['modified'] ?: strcmp($b['name'], $a['name']));
+    return $copies;
 }
 
 function checkDatabaseBackup(PDO $database): void

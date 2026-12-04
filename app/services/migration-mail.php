@@ -6,9 +6,14 @@ require_once __DIR__ . '/../core/http.php';
 require_once __DIR__ . '/../models/mail.php';
 require_once __DIR__ . '/mail.php';
 
+function migrationJournalPath(string $id): string
+{
+    return '/admin/migrations?attempt=' . rawurlencode($id) . '#attempt-' . rawurlencode($id);
+}
+
 function migrationJournalUrl(string $id): string
 {
-    $path = '/admin/migrations#attempt-' . $id;
+    $path = migrationJournalPath($id);
     $origin = rtrim(getenv('ZERNA_SITE_URL') ?: '', '/');
     $parts = parse_url($origin);
     if (!is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])

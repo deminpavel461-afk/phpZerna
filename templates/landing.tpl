@@ -16,6 +16,9 @@
     <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/sections/menu-groups.css')) ?>">
     <?php if ($editor): ?>
         <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/blocks/landing-editor.css')) ?>">
+        <?php if ($editorMigrationBanner !== null): ?>
+            <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/blocks/migration-banner.css')) ?>">
+        <?php endif; ?>
         <script src="<?= escape(versionedAsset('/assets/js/modules/landing-editor.js')) ?>" defer></script>
     <?php else: ?>
         <script src="<?= escape(versionedAsset('/assets/js/modules/section-navigation.js')) ?>" defer></script>
@@ -27,6 +30,9 @@
     <a class="skip-link" href="#main">К содержанию</a>
     <?php if ($editor): ?>
         <?php render('admin/landing-editor', compact('editorCsrf', 'editorRevision')); ?>
+        <?php if ($editorMigrationBanner !== null): ?>
+            <?php render('admin/migration-banner', ['banner' => $editorMigrationBanner, 'csrf' => $editorCsrf]); ?>
+        <?php endif; ?>
     <?php endif; ?>
     <div class="page">
         <header class="site-header" data-site-header>

@@ -40,3 +40,39 @@ function resetLoginAttempts(PDO $database, string $client): void
 {
     $database->prepare('DELETE FROM login_limits WHERE client = ?')->execute([$client]);
 }
+
+function reserveRecoveryLoginAttempt(string $client, int $now): bool
+{
+    $path = storagePath() . '/recovery-login.json';
+    $mask = umask(0077);
+    try {
+        $file = is_link($path) ? false : @fopen($path, 'c+b');
+    } finally {
+        umask($mask);
+    }
+    if ($file === false) {
+        return false;
+    }
+    try {
+        if (!flock($file, LOCK_EX)) {
+            return false;
+        }
+        $json = stream_get_contents($file, 524289);
+        $limits = $json === '' ? [] : json_decode($json ?: '', true);
+        if (!is_array($limits)) {
+            return false;
+        }
+        $limits = array_filter($limits, static fn (array $entry): bool => $entry['expires'] > $now);
+        $entry = $limits[$client] ?? ['attempts' => 0, 'expires' => $now + 900];
+        if ($entry['attempts'] >= 8 || (!isset($limits[$client]) && count($limits) >= 4096)) {
+            return false;
+        }
+        $entry['attempts']++;
+        $limits[$client] = $entry;
+        $updated = json_encode($limits, JSON_THROW_ON_ERROR);
+        return rewind($file) && fwrite($file, $updated) === strlen($updated)
+            && ftruncate($file, strlen($updated)) && fflush($file);
+    } finally {
+        fclose($file);
+    }
+}

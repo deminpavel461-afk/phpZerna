@@ -55,25 +55,28 @@ function readCustomAdminPassword(): string
 
 try {
     umask(0077);
-    $directory = storagePath();
-    if (!is_dir($directory) && !mkdir($directory, 0700, true)) {
-        throw new RuntimeException('Cannot create storage directory.');
-    }
-    if (!is_dir($directory . '/media') && !mkdir($directory . '/media', 0700)) {
-        throw new RuntimeException('Cannot create media directory.');
+    prepareDatabaseStorage();
+    if (in_array('--prepare-storage', $argv, true)) {
+        echo "Storage ready.\n";
+        exit;
     }
     runDatabaseMigration(dirname(__DIR__) . '/app', in_array('--retry-migration', $argv, true));
-    $database = openDatabase();
-    $databaseOnly = in_array('--database-only', $argv, true);
-    if (!$databaseOnly && in_array('--set-password', $argv, true)) {
-        setAdminHash($database, password_hash(readCustomAdminPassword(), PASSWORD_ARGON2ID));
-        echo "Пароль администратора сохранён.\n";
-    } elseif (!$databaseOnly && (getAdminHash($database) === '' || in_array('--rotate-password', $argv, true))) {
-        $password = bin2hex(random_bytes(16));
-        setAdminHash($database, password_hash($password, PASSWORD_DEFAULT));
-        echo "Admin password (store it now): ", $password, PHP_EOL;
-    }
-    echo $databaseOnly ? "Storage ready.\n" : "Storage ready. Open /admin on your server.\n";
+    withDatabaseMigrationLock(static function () use ($argv): void {
+        $database = openCompatibleDatabase();
+        if ($database === null) {
+            throw new RuntimeException('Database version changed after initialization.');
+        }
+        $databaseOnly = in_array('--database-only', $argv, true);
+        if (!$databaseOnly && in_array('--set-password', $argv, true)) {
+            setAdminHash($database, password_hash(readCustomAdminPassword(), PASSWORD_ARGON2ID));
+            echo "Пароль администратора сохранён.\n";
+        } elseif (!$databaseOnly && (getAdminHash($database) === '' || in_array('--rotate-password', $argv, true))) {
+            $password = bin2hex(random_bytes(16));
+            setAdminHash($database, password_hash($password, PASSWORD_DEFAULT));
+            echo "Admin password (store it now): ", $password, PHP_EOL;
+        }
+        echo $databaseOnly ? "Storage ready.\n" : "Storage ready. Open /admin on your server.\n";
+    }, LOCK_SH);
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);
     exit(1);

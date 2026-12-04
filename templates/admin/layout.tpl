@@ -10,6 +10,9 @@
     <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/admin.css')) ?>">
     <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/blocks/admin.css')) ?>">
     <script src="<?= escape(versionedAsset('/assets/js/modules/admin.js')) ?>" defer></script>
+    <?php if ($migrationBanner !== null): ?>
+        <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/blocks/migration-banner.css')) ?>">
+    <?php endif; ?>
     <?php if ($signedIn): ?>
         <script src="<?= escape(versionedAsset('/assets/js/modules/admin-drawer.js')) ?>" defer></script>
     <?php endif; ?>
@@ -38,10 +41,10 @@
             <div class="admin__nav-home" data-drawer-home>
                 <div class="admin__nav-layout" data-drawer-content>
                     <nav class="admin__nav" aria-label="Разделы админ-панели">
-                        <?php foreach (['orders' => 'Заказы', 'menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга', 'mail' => 'Почта', 'password' => 'Пароль'] as $key => $label): ?>
+                        <?php foreach ($navigation as $key => $label): ?>
                             <a href="/admin/<?= escape($key) ?>"<?= $section === $key ? ' aria-current="page"' : '' ?>
                                 <?= $key === 'orders' ? 'aria-label="Заказы, новых ' . escape($newOrderCount) . '"' : '' ?>>
-                                <svg class="admin__icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="/assets/icons/admin.svg#<?= escape(['orders' => 'receipt', 'menu' => 'coffee', 'contacts' => 'clock-3', 'landing' => 'file-text', 'mail' => 'mail', 'password' => 'key-round'][$key]) ?>"></use></svg>
+                                <svg class="admin__icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="/assets/icons/admin.svg#<?= escape(['orders' => 'receipt', 'menu' => 'coffee', 'contacts' => 'clock-3', 'landing' => 'file-text', 'mail' => 'mail', 'migrations' => 'file-text', 'backups' => 'file-text', 'password' => 'key-round'][$key]) ?>"></use></svg>
                                 <?= escape($label) ?>
                                 <?php if ($key === 'orders'): ?>
                                     <span class="admin__nav-count" aria-hidden="true"><?= escape($newOrderCount) ?></span>
@@ -67,6 +70,9 @@
     </header>
     <main class="admin__main<?= $page === 'orders-board' ? ' admin__main--orders-board' : '' ?>">
         <h1><?= escape($title) ?></h1>
+        <?php if ($migrationBanner !== null): ?>
+            <?php render('admin/migration-banner', ['banner' => $migrationBanner, 'csrf' => $csrf]); ?>
+        <?php endif; ?>
         <?php if ($notice !== ''): ?><p class="admin__notice" role="status"><?= escape($notice) ?></p><?php endif; ?>
         <?php if ($errors): ?>
             <div class="admin__errors" role="alert">

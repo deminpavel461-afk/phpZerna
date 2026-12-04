@@ -95,3 +95,30 @@ function mergeMigrationJournal(PDO $source, PDO $destination): void
         $query->execute($attempt);
     }
 }
+
+function listMigrationAttempts(PDO $database, int $page, ?string $selected): array
+{
+    if ($selected !== null) {
+        $query = $database->prepare('SELECT * FROM schema_migration_attempts WHERE id = ?');
+        $query->execute([$selected]);
+        return $query->fetchAll();
+    }
+
+    $query = $database->prepare('SELECT * FROM schema_migration_attempts ORDER BY started_at DESC, id DESC LIMIT 21 OFFSET ?');
+    $query->bindValue(1, ($page - 1) * 20, PDO::PARAM_INT);
+    $query->execute();
+    return $query->fetchAll();
+}
+
+function latestUnreadMigration(PDO $database): ?array
+{
+    $attempt = $database->query("SELECT id, version_to, steps FROM schema_migration_attempts
+        WHERE status = 'success' AND version_from > 0 AND read_at IS NULL ORDER BY started_at DESC, id DESC LIMIT 1")->fetch();
+    return $attempt === false ? null : $attempt;
+}
+
+function markMigrationAttemptRead(PDO $database, string $id, int $time): void
+{
+    $database->prepare("UPDATE schema_migration_attempts SET read_at = ?
+        WHERE id = ? AND status = 'success' AND read_at IS NULL")->execute([$time, $id]);
+}

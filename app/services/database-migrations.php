@@ -7,8 +7,16 @@ require_once __DIR__ . '/database-backups.php';
 require_once __DIR__ . '/migration-mail.php';
 require_once __DIR__ . '/../models/orders.php';
 
-function withDatabaseMigrationLock(Closure $operation): mixed
+function withDatabaseMigrationLock(Closure $operation, int $mode = LOCK_EX): mixed
 {
+    static $heldMode = null;
+    if ($heldMode !== null) {
+        if ($heldMode === LOCK_SH && $mode === LOCK_EX) {
+            throw new LogicException('A shared database lock cannot be upgraded.');
+        }
+        return $operation();
+    }
+
     $path = storagePath() . '/migration.lock';
     $mask = umask(0077);
     try {
@@ -22,15 +30,27 @@ function withDatabaseMigrationLock(Closure $operation): mixed
     try {
         $deadline = hrtime(true) + 5_000_000_000;
         do {
-            if (flock($lock, LOCK_EX | LOCK_NB)) {
+            if (flock($lock, $mode | LOCK_NB)) {
+                $heldMode = $mode;
                 return $operation();
             }
             usleep(50000);
         } while (hrtime(true) < $deadline);
         throw new DatabaseMigrationException('База занята другим обновлением. Повторите позже.');
     } finally {
+        $heldMode = null;
         fclose($lock);
     }
+}
+
+function openCompatibleDatabase(): ?PDO
+{
+    if (!is_file(storagePath() . '/zerna.sqlite')) {
+        return null;
+    }
+    $database = openDatabase();
+    $migrations = loadDatabaseMigrations(dirname(__DIR__) . '/migrations');
+    return getDatabaseVersion($database) === array_key_last($migrations) ? $database : null;
 }
 
 function newMigrationAttempt(int $version, array $migrations, ?string $backupGroup): array
@@ -163,7 +183,7 @@ function failJournaledDatabaseMigration(PDO $database, array $attempt, int $star
     return new DatabaseMigrationException($message);
 }
 
-function runDatabaseMigration(string $appDirectory, bool $retry = false): void
+function runDatabaseMigration(string $appDirectory, bool $retry = false, bool $notify = true): void
 {
     $database = null;
     $noticeVersion = null;
@@ -218,14 +238,13 @@ function runDatabaseMigration(string $appDirectory, bool $retry = false): void
         });
     } finally {
         unset($database);
-        if ($noticeVersion !== null) {
+        if ($notify && $noticeVersion !== null) {
             dispatchMigrationNotices($noticeVersion);
         }
     }
 }
 
-// The caller must stop application requests and workers that use the live database.
-function restoreDatabaseBackup(string $group, string $name, string $appDirectory): void
+function restoreDatabaseBackup(string $group, string $name, string $appDirectory, bool $notify = true): void
 {
     $noticeVersion = null;
     try {
@@ -308,7 +327,7 @@ function restoreDatabaseBackup(string $group, string $name, string $appDirectory
             }
         });
     } finally {
-        if ($noticeVersion !== null) {
+        if ($notify && $noticeVersion !== null) {
             dispatchMigrationNotices($noticeVersion);
         }
     }

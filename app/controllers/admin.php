@@ -21,16 +21,27 @@ function showAdmin(PDO $database, string $page, string $title, array $data = [])
 {
     $notice = $_SESSION['notice'] ?? '';
     unset($_SESSION['notice']);
+    $recovery = $data['recovery'] ?? false;
+    $signedIn = isset($data['section']);
+    $navigation = $recovery
+        ? ['migrations' => 'Обновления базы', 'backups' => 'Резервные копии']
+        : ['orders' => 'Заказы', 'menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга',
+            'mail' => 'Почта', 'migrations' => 'Обновления базы', 'backups' => 'Резервные копии', 'password' => 'Пароль'];
+    $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/admin', PHP_URL_PATH) ?: '/admin';
     render('admin/layout', $data + [
+        'navigation' => $navigation,
+        'migrationBanner' => $signedIn && !$recovery ? migrationBanner($database, $currentPath) : null,
         'page' => $page, 'title' => $title, 'notice' => $notice, 'csrf' => $_SESSION['csrf'], 'errors' => [],
-        'newOrderCount' => isset($data['section']) ? countNewOrders($database) : 0,
+        'newOrderCount' => $signedIn && !$recovery ? countNewOrders($database) : 0,
     ]);
 }
 
-function handleAdmin(PDO $database, string $path, string $method): void
+function handleAdmin(PDO $database, string $path, string $method, array $migrationState): void
 {
     startAdminSession();
-    $hash = getAdminHash($database);
+    $recovery = !$migrationState['ready'];
+    $defaultPath = $recovery ? '/admin/migrations' : '/admin/menu';
+    $hash = !$recovery || migrationTableExists($database, 'admin_account') ? getAdminHash($database) : '';
     $authorized = $hash !== '' && hash_equals(hash('sha256', $hash), $_SESSION['admin'] ?? '')
         && time() - ($_SESSION['last_active'] ?? 0) < 3600;
     if ($method === 'POST' && !hash_equals($_SESSION['csrf'], postText('csrf'))) {
@@ -39,7 +50,7 @@ function handleAdmin(PDO $database, string $path, string $method): void
             return;
         }
         http_response_code(403);
-        showAdmin($database, 'error', 'Обновите страницу', ['message' => 'Срок действия формы истёк. Откройте панель и повторите действие.']);
+        showAdmin($database, 'error', 'Обновите страницу', ['recovery' => $recovery, 'message' => 'Срок действия формы истёк. Откройте панель и повторите действие.']);
         return;
     }
     if (!$authorized) {
@@ -53,27 +64,31 @@ function handleAdmin(PDO $database, string $path, string $method): void
         if ($method === 'POST' && $path === '/admin') {
             $client = requestClientKey();
             $password = $_POST['password'] ?? null;
-            if (!reserveLoginAttempt($database, $client, time())) {
+            $allowed = $recovery ? reserveRecoveryLoginAttempt($client, time()) : reserveLoginAttempt($database, $client, time());
+            if (!$allowed) {
                 http_response_code(429);
                 $errors['password'] = 'Слишком много попыток. Повторите вход через 15 минут.';
             } elseif ($hash !== '' && is_string($password) && password_verify($password, $hash)) {
-                resetLoginAttempts($database, $client);
+                if (!$recovery) {
+                    resetLoginAttempts($database, $client);
+                }
                 session_regenerate_id(true);
                 $_SESSION = ['admin' => hash('sha256', $hash), 'last_active' => time(), 'csrf' => bin2hex(random_bytes(32))];
-                redirect('/admin/menu');
+                redirect($defaultPath);
             } else {
                 $errors['password'] = 'Проверьте пароль и попробуйте снова.';
             }
         }
         showAdmin($database, 'login', 'Вход в админ-панель', [
-            'errors' => $errors,
-            'notice' => $expired ? 'Сеанс завершился. Войдите снова, чтобы продолжить.' : '',
+            'errors' => $errors, 'recovery' => $recovery,
+            'notice' => $expired ? 'Сеанс завершился. Войдите снова, чтобы продолжить.'
+                : ($recovery ? 'База не обновлена. После входа откроется журнал обновлений.' : ''),
         ]);
         return;
     }
     $_SESSION['last_active'] = time();
     if ($path === '/admin') {
-        redirect('/admin/menu');
+        redirect($defaultPath);
     }
     if ($path === '/admin/logout' && $method === 'POST') {
         $_SESSION = [];
@@ -82,6 +97,41 @@ function handleAdmin(PDO $database, string $path, string $method): void
         setcookie(session_name(), '', ['expires' => time() - 3600] + $cookie);
         session_destroy();
         redirect('/admin');
+    }
+    if ($path === '/admin/migrations' && $method === 'GET') {
+        showMigrationJournal($database, $migrationState);
+        return;
+    }
+    if ($path === '/admin/backups' && $method === 'GET') {
+        showAdminDatabaseBackups($database, $migrationState);
+        return;
+    }
+    if ($path === '/admin/backups/download' && $method === 'GET') {
+        downloadAdminDatabaseBackup($_SERVER['REQUEST_METHOD'] ?? $method);
+        return;
+    }
+    if ($path === '/admin/migrations/retry' && $method === 'POST') {
+        unset($database);
+        retryAdminDatabaseMigration();
+        return;
+    }
+    if ($path === '/admin/backups/restore' && $method === 'POST') {
+        unset($database);
+        restoreAdminDatabaseBackup();
+        return;
+    }
+    if ($recovery) {
+        http_response_code(503);
+        if ($path === '/admin/landing' && $method === 'POST') {
+            landingEditorResponse(503, ['error' => 'setup']);
+            return;
+        }
+        showAdmin($database, 'database-error', 'База не обновлена', ['recovery' => true, 'section' => 'recovery']);
+        return;
+    }
+    if ($path === '/admin/migrations/read' && $method === 'POST') {
+        acknowledgeMigrationBanner($database);
+        return;
     }
     if ($path === '/admin/contacts') {
         editContacts($database, $method);
@@ -112,7 +162,7 @@ function handleAdmin(PDO $database, string $path, string $method): void
         if ($method === 'POST') {
             saveLandingEditor($database);
         } else {
-            showLanding($database, $_SESSION['csrf']);
+            showLanding($database, $_SESSION['csrf'], editorMigrationBanner: migrationBanner($database, '/admin/landing'));
         }
         return;
     }

@@ -1,0 +1,31 @@
+.migration-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin-block-end: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: var(--stroke) solid var(--admin-border);
+    background: var(--admin-muted-surface);
+    color: var(--admin-text);
+}
+
+.migration-banner__text {
+    flex: 1 1 16rem;
+    margin: 0;
+}
+
+.migration-banner__button {
+    min-block-size: var(--tap-size);
+    padding-inline: var(--space-3);
+    border: var(--stroke) solid var(--admin-accent);
+    background: var(--admin-surface);
+    color: var(--admin-accent);
+    font: inherit;
+    cursor: pointer;
+}
+
+.migration-banner__button:focus-visible {
+    outline: 2px solid var(--admin-focus);
+    outline-offset: var(--stroke);
+}

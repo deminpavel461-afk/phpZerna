@@ -36,7 +36,7 @@ function describeOpeningHours(array $hours): string
     return implode(', ', $parts);
 }
 
-function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingForm = []): void
+function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingForm = [], ?array $editorMigrationBanner = null): void
 {
     $database->beginTransaction();
     $contacts = getContacts($database);
@@ -94,7 +94,7 @@ function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingFo
         'landingStyles' => versionedStylesheetImports('/assets/css/main.css'),
         'menuGroups' => $menuGroups, 'catalogItems' => $items['catalog'] ?? [],
         'menuCategories' => $menuCategories, 'catalogCategories' => itemCategories('catalog'),
-        'landingText' => $landingText, 'editor' => $editor, 'editorCsrf' => $editorCsrf, 'editorRevision' => $copy['revision'],
+        'landingText' => $landingText, 'editor' => $editor, 'editorCsrf' => $editorCsrf, 'editorRevision' => $copy['revision'], 'editorMigrationBanner' => $editorMigrationBanner,
         'privacyUrl' => $privacyUrl, 'deliveryFee' => ORDER_DELIVERY_FEE,
         'bookingEnabled' => $bookingEnabled,
         'bookingReceived' => !$editor && ($_GET['booking'] ?? null) === 'received',
