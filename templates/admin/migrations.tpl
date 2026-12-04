@@ -45,6 +45,8 @@
                         <?= escape($attempt['backup']) ?> (файл недоступен)
                     <?php endif; ?>
                 </p>
+            <?php elseif ((int) $attempt['version_from'] > 0 && $attempt['status'] === 'failed'): ?>
+                <p>Резервная копия не создана.</p>
             <?php endif; ?>
             <details>
                 <summary>Шаги и изменения</summary>

@@ -8,5 +8,5 @@
 <?php endforeach ?>
 <?php endif ?>
 <?php endforeach ?>
-Автокопия: <?= ($attempt['backup'] ?? 'Новая база, копия не требовалась.') . "\n" ?>
+Автокопия: <?= ($attempt['backup'] ?? ((int) $attempt['version_from'] === 0 ? 'Для новой базы не требовалась.' : 'Не создана.')) . "\n" ?>
 Журнал: <?= $journalUrl . "\n" ?>

@@ -220,7 +220,12 @@ function runDatabaseMigration(string $appDirectory, bool $retry = false, bool $n
             try {
                 recordMigrationAttempt($database, $attempt);
                 if ($attempt['backup'] !== null) {
-                    createDatabaseBackup($database, 'migrations', $attempt['backup']);
+                    try {
+                        createDatabaseBackup($database, 'migrations', $attempt['backup']);
+                    } catch (Throwable $error) {
+                        $attempt['backup'] = null;
+                        throw $error;
+                    }
                     try {
                         pruneDatabaseBackupGroup('migrations', time(), true);
                     } catch (Throwable $error) {

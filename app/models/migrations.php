@@ -36,9 +36,9 @@ function recordMigrationAttempt(PDO $database, array $attempt): void
 
 function finishMigrationAttempt(PDO $database, array $attempt, string $status, int $duration, ?string $error): void
 {
-    $database->prepare("UPDATE schema_migration_attempts SET status = ?, duration_ms = ?, steps = ?, error = ?
+    $database->prepare("UPDATE schema_migration_attempts SET status = ?, duration_ms = ?, steps = ?, backup = ?, error = ?
         WHERE id = ? AND status = 'running'")
-        ->execute([$status, $duration, json_encode($attempt['steps'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $error, $attempt['id']]);
+        ->execute([$status, $duration, json_encode($attempt['steps'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $attempt['backup'], $error, $attempt['id']]);
 }
 
 function interruptMigrationAttempts(PDO $database, int $now): void
