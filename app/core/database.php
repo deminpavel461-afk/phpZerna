@@ -15,6 +15,11 @@ function openDatabase(bool $create = false): PDO
     if (!$create && !is_file($path)) {
         throw new RuntimeException('SQLite storage has not been initialized.');
     }
+    return connectDatabaseFile($path);
+}
+
+function connectDatabaseFile(string $path): PDO
+{
     $database = new PDO('sqlite:' . $path, options: [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -22,9 +27,4 @@ function openDatabase(bool $create = false): PDO
     $database->exec('PRAGMA foreign_keys = ON');
     $database->exec('PRAGMA busy_timeout = 5000');
     return $database;
-}
-
-function initializeDatabase(PDO $database): array
-{
-    return migrateDatabase($database, dirname(__DIR__));
 }

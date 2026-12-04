@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+final class DatabaseMigrationException extends RuntimeException {}
+
 function loadDatabaseMigrations(string $directory): array
 {
     $migrations = [];
@@ -26,7 +28,11 @@ function loadDatabaseMigrations(string $directory): array
             || !is_bool($migration['rebuild'] ?? false)) {
             throw new RuntimeException("Некорректное описание миграции: $name.");
         }
-        $migrations[$version] = $migration;
+        $checksum = hash_file('sha256', $file->getPathname());
+        if ($checksum === false) {
+            throw new DatabaseMigrationException("Не удалось проверить файл миграции: $name.");
+        }
+        $migrations[$version] = $migration + ['file' => $name, 'checksum' => $checksum];
     }
 
     ksort($migrations);
@@ -35,6 +41,11 @@ function loadDatabaseMigrations(string $directory): array
     }
 
     return $migrations;
+}
+
+function databaseMigrationFingerprint(array $migrations): string
+{
+    return hash('sha256', json_encode([array_column($migrations, 'file'), array_column($migrations, 'checksum')], JSON_THROW_ON_ERROR));
 }
 
 function getDatabaseVersion(PDO $database): int
@@ -143,14 +154,28 @@ function compareDatabaseSchemas(array $before, array $after): array
     return $changes;
 }
 
-function migrateDatabase(PDO $database, string $appDirectory): array
+function assertDatabaseMigrationVersion(PDO $database, int $version, int $targetVersion): void
 {
-    $migrations = loadDatabaseMigrations($appDirectory . '/migrations');
+    if ($version > $targetVersion) {
+        throw new DatabaseMigrationException("Версия базы $version новее версии приложения $targetVersion.");
+    }
+    if ($version === 0 && $database->query("SELECT 1 FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*'
+        AND name NOT IN ('schema_migration_attempts', 'schema_migration_attempts_recent') LIMIT 1")->fetchColumn() !== false) {
+        throw new DatabaseMigrationException('База содержит объекты, но у неё не указана версия схемы.');
+    }
+}
+
+function migrateDatabase(
+    PDO $database,
+    string $appDirectory,
+    ?array $migrations = null,
+    ?Closure $onStep = null,
+    ?Closure $onCommit = null,
+): array {
+    $migrations ??= loadDatabaseMigrations($appDirectory . '/migrations');
     $targetVersion = array_key_last($migrations);
     $version = getDatabaseVersion($database);
-    if ($version > $targetVersion) {
-        throw new RuntimeException("Версия базы $version новее версии приложения $targetVersion.");
-    }
+    assertDatabaseMigrationVersion($database, $version, $targetVersion);
     if ($version === $targetVersion) {
         return [];
     }
@@ -171,37 +196,37 @@ function migrateDatabase(PDO $database, string $appDirectory): array
         $database->exec('BEGIN IMMEDIATE');
         try {
             $version = getDatabaseVersion($database);
-            if ($version > $targetVersion) {
-                throw new RuntimeException("Версия базы $version новее версии приложения $targetVersion.");
-            }
+            assertDatabaseMigrationVersion($database, $version, $targetVersion);
 
             $changes = [];
             if ($version < $targetVersion) {
                 $schema = captureDatabaseSchema($database);
-                if ($version === 0 && $schema !== []) {
-                    throw new RuntimeException('База содержит объекты, но у неё не указана версия схемы.');
-                }
                 if ($version > 0) {
                     foreach ($migrations as $number => $migration) {
                         if ($number <= $version) {
                             continue;
                         }
+                        $onStep?->__invoke($number, null);
                         $migration['apply']($database);
                         $updatedSchema = captureDatabaseSchema($database);
                         $changes[$number] = compareDatabaseSchemas($schema, $updatedSchema);
+                        $onStep?->__invoke($number, $changes[$number]);
                         $schema = $updatedSchema;
                     }
                 }
 
+                $onStep?->__invoke('schema', null);
                 $database->exec(readMigrationSql($appDirectory . '/schema.sql'));
                 if ($version === 0) {
                     $database->exec(readMigrationSql($appDirectory . '/seed.sql'));
                 }
                 $changes['schema'] = compareDatabaseSchemas($schema, captureDatabaseSchema($database));
+                $onStep?->__invoke('schema', $changes['schema']);
                 if ($database->query('PRAGMA foreign_key_check')->fetch() !== false) {
-                    throw new RuntimeException('После миграции найдены нарушенные внешние ключи.');
+                    throw new DatabaseMigrationException('После миграции найдены нарушенные внешние ключи.');
                 }
                 $database->exec('PRAGMA user_version = ' . $targetVersion);
+                $onCommit?->__invoke();
             }
 
             $database->exec('COMMIT');

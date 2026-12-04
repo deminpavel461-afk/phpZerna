@@ -8,7 +8,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require dirname(__DIR__) . '/app/core/database.php';
-require dirname(__DIR__) . '/app/models/orders.php';
+require dirname(__DIR__) . '/app/services/database-migrations.php';
 
 if (array_diff(array_slice($argv, 1), ['--apply', '--backups'])) {
     fwrite(STDERR, "Usage: php bin/purge-orders.php [--apply] [--backups]\n");
@@ -61,7 +61,11 @@ try {
 
 if ($backups) {
     try {
-        $count = pruneExpiredBackups(storagePath(), $now, $apply);
+        $count = withDatabaseMigrationLock(static function () use ($now, $apply): int {
+            return pruneExpiredBackups(storagePath(), $now, $apply)
+                + pruneDatabaseBackupGroup('migrations', $now, $apply)
+                + pruneDatabaseBackupGroup('restores', $now, $apply);
+        });
         echo $apply ? "Deleted backups: {$count}.\n" : "Backups eligible for deletion: {$count}. No files changed.\n";
     } catch (Throwable) {
         fwrite(STDERR, "Could not process backup retention.\n");

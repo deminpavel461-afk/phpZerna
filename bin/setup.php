@@ -9,6 +9,7 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/app/core/database.php';
 require dirname(__DIR__) . '/app/models/admin.php';
+require dirname(__DIR__) . '/app/services/database-migrations.php';
 
 function readCustomAdminPassword(): string
 {
@@ -61,8 +62,8 @@ try {
     if (!is_dir($directory . '/media') && !mkdir($directory . '/media', 0700)) {
         throw new RuntimeException('Cannot create media directory.');
     }
-    $database = openDatabase(true);
-    initializeDatabase($database);
+    runDatabaseMigration(dirname(__DIR__) . '/app', in_array('--retry-migration', $argv, true));
+    $database = openDatabase();
     $databaseOnly = in_array('--database-only', $argv, true);
     if (!$databaseOnly && in_array('--set-password', $argv, true)) {
         setAdminHash($database, password_hash(readCustomAdminPassword(), PASSWORD_ARGON2ID));
