@@ -7,6 +7,14 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+try {
+    require dirname(__DIR__) . '/app/core/release.php';
+    verifyApplicationRelease(dirname(__DIR__));
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
+}
+
 require dirname(__DIR__) . '/app/core/database.php';
 require dirname(__DIR__) . '/app/models/admin.php';
 require dirname(__DIR__) . '/app/services/database-migrations.php';

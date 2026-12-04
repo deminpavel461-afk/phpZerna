@@ -4,6 +4,26 @@ declare(strict_types=1);
 
 ini_set('display_errors', '0');
 
+try {
+    require __DIR__ . '/app/core/release.php';
+    verifyApplicationRelease(__DIR__);
+} catch (Throwable $error) {
+    error_log('PHP release unavailable: ' . $error->getMessage());
+    http_response_code(503);
+    header('Cache-Control: no-store');
+    header('Retry-After: 60');
+    header('Content-Type: text/html; charset=UTF-8');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
+        $page = __DIR__ . '/maintenance.html';
+        if (is_readable($page)) {
+            readfile($page);
+        } else {
+            echo 'Сайт обновляется.';
+        }
+    }
+    exit;
+}
+
 require __DIR__ . '/app/core/database.php';
 require __DIR__ . '/app/core/http.php';
 require __DIR__ . '/app/models/content.php';
