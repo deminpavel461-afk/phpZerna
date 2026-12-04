@@ -51,6 +51,13 @@
     });
 
     board.addEventListener('dragend', clearDropTarget);
+    board.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
+        const button = event.target.closest('[data-board-submit]');
+        if (!button || button.disabled) return;
+        event.preventDefault();
+        button.form.requestSubmit(button);
+    });
     dragLayout.addEventListener('change', updateDragLayout);
     updateDragLayout();
     const focused = document.getElementById(location.hash.slice(1));

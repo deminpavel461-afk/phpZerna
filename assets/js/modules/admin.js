@@ -1,7 +1,7 @@
 (() => {
-    const showPassword = document.querySelector('[data-show-password]');
-    if (showPassword) {
-        const password = document.querySelector('#password');
+    for (const showPassword of document.querySelectorAll('[data-show-password]')) {
+        const password = document.getElementById(showPassword.getAttribute('aria-controls'));
+        if (!password) continue;
         showPassword.hidden = false;
         showPassword.addEventListener('click', () => {
             const hide = password.type === 'text';
@@ -10,12 +10,46 @@
         });
     }
 
-    const subcategory = document.querySelector('#subcategory');
-    if (subcategory) {
+    const subcategory = document.querySelector('[data-subcategory-name]');
+    const choice = document.querySelector('[data-subcategory-choice]');
+    if (subcategory && choice) {
         const category = document.querySelector('#category');
-        const updateSuggestions = () => subcategory.setAttribute('list', `subcategories-${category.value}`);
-        category.addEventListener('change', updateSuggestions);
-        updateSuggestions();
+        const label = document.querySelector('[data-subcategory-label]');
+        const help = document.querySelector('[data-subcategory-help]');
+        const newOption = new Option('Новая подкатегория…');
+        const updateMode = (create) => {
+            subcategory.type = create ? 'text' : 'hidden';
+            subcategory.required = create;
+            if (create) choice.setAttribute('aria-label', 'Выбор подкатегории');
+            else choice.removeAttribute('aria-label');
+            label.htmlFor = create ? subcategory.id : choice.id;
+            label.textContent = create ? 'Название новой подкатегории' : 'Подкатегория';
+            help.textContent = create ? 'Введите название новой подкатегории.' : 'Выберите подкатегорию или оставьте позицию без неё.';
+        };
+        const updateChoices = (current) => {
+            const list = document.getElementById(`subcategories-${category.value}`);
+            const names = Array.from(list?.options ?? [], (option) => option.value);
+            choice.replaceChildren(new Option('Без подкатегории', ''), ...names.map((name) => new Option(name, name)), newOption);
+            const create = Boolean(subcategory.getAttribute('aria-invalid')) || (current !== '' && !names.includes(current));
+            choice.selectedIndex = create ? choice.options.length - 1 : names.indexOf(current) + 1;
+            subcategory.value = current;
+            updateMode(create);
+        };
+        subcategory.removeAttribute('list');
+        choice.hidden = false;
+        updateChoices(subcategory.value);
+        category.addEventListener('change', () => {
+            subcategory.removeAttribute('aria-invalid');
+            document.getElementById('subcategory-error')?.remove();
+            subcategory.setAttribute('aria-describedby', 'subcategory-help');
+            updateChoices('');
+        });
+        choice.addEventListener('change', () => {
+            const create = choice.options[choice.selectedIndex] === newOption;
+            subcategory.value = create ? '' : choice.value;
+            updateMode(create);
+            if (create) subcategory.focus();
+        });
     }
 
     const batchPhotos = document.querySelector('#batch-photos');

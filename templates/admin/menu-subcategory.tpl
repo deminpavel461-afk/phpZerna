@@ -1,7 +1,8 @@
 <form class="admin__form" method="post" data-admin-form>
     <input type="hidden" name="csrf" value="<?= escape($csrf) ?>">
+    <h2 class="admin__form-title">Данные подкатегории</h2>
     <p class="admin__subcategory-category">Категория «<?= escape($categoryName) ?>»</p>
-    <div class="admin__fields">
+    <div class="admin__fields admin__fields--subcategory">
         <div class="admin__field">
             <label for="name">Название</label>
             <input id="name" name="name" maxlength="80" required value="<?= escape($group['name']) ?>"

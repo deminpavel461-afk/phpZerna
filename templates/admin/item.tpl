@@ -1,6 +1,8 @@
-<form class="admin__form" method="post" enctype="multipart/form-data" data-admin-form>
+<form class="admin__form admin__form-grid" method="post" enctype="multipart/form-data" data-admin-form>
     <input type="hidden" name="csrf" value="<?= escape($csrf) ?>">
     <input type="hidden" name="revision" value="<?= escape($revision) ?>">
+    <section class="admin__panel admin__form-column" aria-labelledby="admin-item-data">
+    <h2 id="admin-item-data"><?= $section === 'menu' ? 'Данные позиции' : 'Данные товара' ?></h2>
     <div class="admin__fields">
         <?php $fields = [
             'name' => ['Название', 'text', 'required maxlength="120"'],
@@ -27,12 +29,14 @@
         </div>
         <?php if ($section === 'menu'): ?>
             <div class="admin__field">
-                <label for="subcategory">Подкатегория</label>
+                <label for="subcategory" data-subcategory-label>Подкатегория</label>
+                <select id="subcategory-choice" data-subcategory-choice hidden aria-describedby="subcategory-help"></select>
                 <input id="subcategory" name="subcategory" type="text" value="<?= escape($item['subcategory']) ?>"
+                    autocomplete="off" data-subcategory-name
                     maxlength="80" list="subcategories-<?= escape(isset($categories[$item['category']]) ? $item['category'] : array_key_first($categories)) ?>"
                     aria-describedby="subcategory-help<?= isset($errors['subcategory']) ? ' subcategory-error' : '' ?>"
                     <?= isset($errors['subcategory']) ? 'aria-invalid="true"' : '' ?>>
-                <p id="subcategory-help">Выберите существующую или введите новую. Поле можно оставить пустым.</p>
+                <p id="subcategory-help" data-subcategory-help>Выберите существующую или введите новую. Поле можно оставить пустым.</p>
                 <?php if (isset($errors['subcategory'])): ?><p class="admin__field-error" id="subcategory-error"><?= escape($errors['subcategory']) ?></p><?php endif; ?>
                 <?php foreach ($categories as $key => $label): ?>
                     <datalist id="subcategories-<?= escape($key) ?>">
@@ -67,20 +71,32 @@
             <button class="admin__button admin__button--quiet" type="button" data-add-variant hidden>Добавить объём</button>
         </fieldset>
     <?php endif; ?>
+    </section>
+    <div class="admin__form-column">
+    <section class="admin__panel admin__form-column" aria-labelledby="admin-item-photo">
+    <h2 id="admin-item-photo">Фото</h2>
     <div class="admin__field">
         <label for="image"><?= $item['image'] ? 'Заменить фото' : 'Фото' ?></label>
-        <?php if ($item['image']): ?><img class="admin__preview" src="/<?= escape($item['image']) ?>" alt="Текущее фото позиции" width="160" height="106"><?php endif; ?>
+        <?php if ($itemPreview): ?>
+            <?php render('components/responsive-image', [
+                'image' => $itemPreview, 'imageClass' => 'admin__preview admin__preview--item',
+                'alt' => 'Текущее фото позиции',
+                'sizes' => 'auto, (max-width: 398px) calc(100vw - 66px), (max-width: 34rem) 332px, (max-width: 568px) calc(100vw - 66px), 502px',
+            ]); ?>
+        <?php endif; ?>
         <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help<?= isset($errors['image']) ? ' image-error' : '' ?>"
             <?= isset($errors['image']) ? 'aria-invalid="true"' : '' ?>>
         <p id="image-help">JPEG, PNG или WebP до 8 МБ.</p>
         <?php if (isset($errors['image'])): ?><p class="admin__field-error" id="image-error"><?= escape($errors['image']) ?></p><?php endif; ?>
     </div>
-    <fieldset class="admin__fieldset">
+    </section>
+    <fieldset class="admin__fieldset admin__panel">
         <legend>Публикация</legend>
         <label class="admin__check"><input type="checkbox" name="visible" value="1" <?= $item['visible'] ? 'checked' : '' ?>> Показывать на сайте</label>
         <label class="admin__check"><input type="checkbox" name="available" value="1" <?= $item['available'] ? 'checked' : '' ?>> Есть в наличии</label>
     </fieldset>
-    <div class="admin__actions">
+    </div>
+    <div class="admin__actions admin__form-footer">
         <button class="admin__button" type="submit">Сохранить</button>
         <a href="<?= escape($listUrl) ?>">К списку</a>
     </div>

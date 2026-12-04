@@ -1,8 +1,6 @@
 <div class="admin__actions">
-    <?php if ($fromBoard): ?>
-        <a href="/admin/orders?view=board#order-<?= escape($order['id']) ?>">К доске заказов</a>
-    <?php else: ?>
-        <a href="/admin/orders">К списку заказов</a>
+    <?php if (empty($embedded)): ?>
+        <a href="<?= escape($returnUrl) ?>"><?= escape($returnLabel) ?></a>
     <?php endif; ?>
     <strong class="admin__order-status"><?= escape($statuses[$order['status']]) ?></strong>
     <time datetime="<?= escape(gmdate(DATE_ATOM, (int) $order['created_at'])) ?>"><?= escape($order['display_time']) ?></time>
@@ -34,7 +32,8 @@
 
 <div class="admin__order-details">
     <section class="admin__order-panel" aria-labelledby="order-client-title">
-        <h2 id="order-client-title">Клиент и доставка</h2>
+        <?php if (empty($embedded)): ?><h2 id="order-client-title">Клиент и доставка</h2>
+        <?php else: ?><h3 id="order-client-title">Клиент и доставка</h3><?php endif; ?>
         <dl class="admin__order-contact">
             <dt>Клиент</dt>
             <dd><?= escape($order['first_name'] . ' ' . $order['last_name']) ?></dd>
@@ -51,7 +50,8 @@
         </dl>
     </section>
     <section class="admin__order-panel" aria-labelledby="order-items-title">
-        <h2 id="order-items-title">Состав заказа</h2>
+        <?php if (empty($embedded)): ?><h2 id="order-items-title">Состав заказа</h2>
+        <?php else: ?><h3 id="order-items-title">Состав заказа</h3><?php endif; ?>
         <ul class="admin__order-list">
             <?php foreach ($order['items'] as $item): ?>
                 <li class="admin__order-line">
@@ -74,7 +74,8 @@
 </div>
 
 <section class="admin__order-panel" aria-labelledby="order-history-title">
-    <h2 id="order-history-title">История заказа</h2>
+    <?php if (empty($embedded)): ?><h2 id="order-history-title">История заказа</h2>
+    <?php else: ?><h3 id="order-history-title">История заказа</h3><?php endif; ?>
     <ol class="admin__order-list">
         <?php foreach ($order['events'] as $event): ?>
             <li class="admin__order-event">

@@ -1,5 +1,7 @@
-<form class="admin__form" method="post" enctype="multipart/form-data">
+<form class="admin__form admin__form-grid" method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="<?= escape($csrf) ?>">
+    <section class="admin__panel admin__form-column" aria-labelledby="batch-source-title">
+    <h2 id="batch-source-title">Список для импорта</h2>
     <div class="admin__actions">
         <button class="admin__button<?= $preview ? ' admin__button--quiet' : '' ?>" type="submit" name="intent" value="preview">Проверить список</button>
         <a href="<?= escape($listUrl) ?>">К меню</a>
@@ -30,8 +32,9 @@
         <?php endif; ?>
     </div>
     <label class="admin__check"><input type="checkbox" name="visible" value="1" <?= $visible ? 'checked' : '' ?>> Сразу показать позиции на сайте</label>
+    </section>
     <?php if ($preview): ?>
-        <section class="admin__batch-preview" aria-labelledby="batch-preview-title">
+        <section class="admin__batch-preview admin__panel" aria-labelledby="batch-preview-title">
             <h2 id="batch-preview-title">Предпросмотр · <?= count($preview) ?></h2>
             <ul class="admin__items">
                 <?php foreach ($preview as $row): ?>
@@ -61,9 +64,9 @@
                     </li>
                 <?php endforeach; ?>
             </ul>
-        </section>
         <div class="admin__actions">
             <button class="admin__button" type="submit" name="intent" value="save">Сохранить пакет</button>
         </div>
+        </section>
     <?php endif; ?>
 </form>

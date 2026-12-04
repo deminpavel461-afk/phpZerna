@@ -8,13 +8,18 @@ function editMailSettings(PDO $database, string $method): void
     $providers = mailProviders();
     $fields = array_intersect_key($settings, array_flip(['provider', 'sender', 'recipient']));
     $errors = [];
-    $message = '';
+    $message = $_SESSION['mail_test_error'] ?? '';
+    unset($_SESSION['mail_test_error']);
     if ($method === 'POST' && postText('action') === 'test') {
         [$message] = mailEnabled($settings)
             ? sendSmtpMail($settings, $settings['recipient'], 'Проверка почты «Зерна»',
                 'Это тестовое письмо из админ-панели кофейни «Зерна».', bin2hex(random_bytes(16)))
             : ['Сначала сохраните настройки почты.', false];
-        $_SESSION['notice'] = $message === '' ? 'SMTP-сервер принял тестовое письмо.' : $message;
+        if ($message === '') {
+            $_SESSION['notice'] = 'SMTP-сервер принял тестовое письмо.';
+        } else {
+            $_SESSION['mail_test_error'] = $message;
+        }
         redirect('/admin/mail');
     }
     if ($method === 'POST') {

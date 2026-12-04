@@ -11,6 +11,18 @@
     --admin-button-text: #ffffff;
     --admin-button-hover: #254032;
     --admin-error: #9b3220;
+    --admin-menu-bg: #f3f5ef;
+    --admin-menu-surface: #ffffff;
+    --admin-menu-border: #e3e9e0;
+    --admin-menu-text: #232b23;
+    --admin-menu-muted: #58655b;
+    --admin-menu-highlight: #e3efdf;
+    --admin-menu-accent: #305b44;
+    --admin-menu-radius: 0.875rem;
+    --admin-menu-rail: 14.125rem;
+    --admin-workspace-max-width: 1600px;
+    --admin-menu-tree-width: 14.375rem;
+    --admin-menu-gutter: 1.75rem;
     --page-edge: #9caf9e;
     --page-bg: #f6f0e3;
     --paper: #fff9ee;
@@ -28,6 +40,7 @@
     --orange-ink: #201000;
     --font-body: Manrope, "Segoe UI", Arial, sans-serif;
     --font-display: Nunito, "Segoe UI", Arial, sans-serif;
+    --admin-font-numeric: "IBM Plex Mono", monospace;
     --type-xs: 0.8125rem;
     --type-sm: 0.9375rem;
     --type-md: 1rem;

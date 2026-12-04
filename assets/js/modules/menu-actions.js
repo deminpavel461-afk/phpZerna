@@ -4,6 +4,7 @@ function enableMenuActions(menu) {
 
     const toolbar = menu.querySelector('[data-menu-selection]');
     const toggle = menu.querySelector('[data-menu-select]');
+    const toggleLabel = toggle.querySelector('[data-menu-select-label]');
     const selectAll = menu.querySelector('[data-menu-select-all]');
     const remove = menu.querySelector('[data-menu-delete]');
     const count = menu.querySelector('[data-menu-count]');
@@ -19,16 +20,16 @@ function enableMenuActions(menu) {
     function updateSelection() {
         const checked = boxes.filter((box) => box.checked).length;
         count.textContent = selecting ? `Выбрано: ${checked} из ${boxes.length}` : '';
-        selectAll.textContent = checked === boxes.length ? 'Снять выделение' : 'Выбрать все';
+        selectAll.hidden = !selecting || checked === boxes.length;
         remove.disabled = busy || checked === 0;
     }
 
     function setSelection(active) {
         selecting = active;
         menu.classList.toggle('admin__menu-layout--selecting', active);
-        toggle.textContent = active ? 'Отменить выделение' : 'Выделить';
+        toggleLabel.textContent = active ? 'Снять выделение' : 'Выделить';
         toggle.setAttribute('aria-expanded', String(active));
-        selectAll.hidden = remove.hidden = !active;
+        remove.hidden = !active;
         for (const box of boxes) {
             box.hidden = !active;
             box.checked = false;
@@ -80,9 +81,9 @@ function enableMenuActions(menu) {
         if (event.target.matches('[data-menu-check]')) updateSelection();
     });
     selectAll.addEventListener('click', () => {
-        const check = boxes.some((box) => !box.checked);
-        for (const box of boxes) box.checked = check;
+        for (const box of boxes) box.checked = true;
         updateSelection();
+        toggle.focus();
     });
     remove.addEventListener('click', () => {
         dialog.returnValue = '';
@@ -133,9 +134,11 @@ function enableMenuActions(menu) {
             if (!dragged) return;
             event.preventDefault();
             const fields = { id: dragged.dataset.menuItem, revision: dragged.dataset.revision, category: link.dataset.menuDestination };
+            const destination = new URL(link.href);
+            destination.searchParams.set('group', '0');
             endDrag();
             save('move', fields, 'Перемещаем позицию…',
-                'Не удалось подтвердить перенос. Обновите страницу и проверьте категорию позиции.', () => location.assign(link.href));
+                'Не удалось подтвердить перенос. Обновите страницу и проверьте категорию позиции.', () => location.assign(destination.href));
         });
     }
 }

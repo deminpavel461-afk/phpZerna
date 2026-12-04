@@ -1,7 +1,9 @@
-<?php if ($message !== ''): ?><p class="admin__notice" role="alert"><?= escape($message) ?></p><?php endif; ?>
+<?php if ($message !== ''): ?><p class="admin__errors" role="alert"><?= escape($message) ?></p><?php endif; ?>
+<div class="admin__form-grid">
 <form class="admin__form" method="post">
     <input type="hidden" name="csrf" value="<?= escape($csrf) ?>">
     <input type="hidden" name="revision" value="<?= escape($revision) ?>">
+    <h2 class="admin__form-title">Настройки отправки</h2>
     <div class="admin__field">
         <label for="provider">Почтовый сервис</label>
         <select id="provider" name="provider" aria-describedby="provider-help<?= isset($errors['provider']) ? ' provider-error' : '' ?>"
@@ -36,19 +38,26 @@
         <button class="admin__button" name="action" value="save" type="submit">Сохранить настройки</button>
     </div>
 </form>
-<section aria-labelledby="mail-status">
-    <h2 id="mail-status">Проверка отправки</h2>
-    <p>В очереди писем: <?= escape($pendingCount) ?>.</p>
+<div class="admin__form-column">
+<section class="admin__panel" aria-labelledby="mail-queue">
+    <h2 id="mail-queue">Очередь писем</h2>
+    <dl class="admin__summary-stages">
+        <div><dt>В очереди писем</dt><dd><?= escape($pendingCount) ?></dd></div>
+        <div><dt>Отправка прекращена</dt><dd><?= escape($failedCount) ?></dd></div>
+    </dl>
     <?php if ($lastFailure !== ''): ?><p><?= escape($lastFailure) ?> Очередь повторит отправку автоматически.</p><?php endif; ?>
-    <?php if ($failedCount > 0): ?>
-        <p>Отправка прекращена для <?= escape($failedCount) ?> писем. Последняя ошибка: <?= escape($lastPermanentFailure) ?></p>
-    <?php endif; ?>
+    <?php if ($lastPermanentFailure !== ''): ?><p>Последняя ошибка: <?= escape($lastPermanentFailure) ?></p><?php endif; ?>
+</section>
+<section class="admin__panel" aria-labelledby="mail-status">
+    <h2 id="mail-status">Проверка отправки</h2>
     <?php if ($configured): ?>
         <form method="post">
             <input type="hidden" name="csrf" value="<?= escape($csrf) ?>">
             <button class="admin__button admin__button--quiet" name="action" value="test" type="submit">Отправить тестовое письмо сотрудникам</button>
         </form>
     <?php else: ?>
-        <p>Сохраните настройки, чтобы отправить тестовое письмо.</p>
+        <p><?= $fields['provider'] === 'off' ? 'Отправка выключена.' : 'Почта ещё не настроена.' ?> Сохраните настройки, чтобы отправить тестовое письмо.</p>
     <?php endif; ?>
 </section>
+</div>
+</div>

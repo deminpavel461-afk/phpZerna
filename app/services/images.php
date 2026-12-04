@@ -2,6 +2,33 @@
 
 declare(strict_types=1);
 
+const ITEM_IMAGE_MAX_WIDTH = 1004;
+
+function preparePublicImage(string $source): array
+{
+    if ($source === '') {
+        return [];
+    }
+    if (str_starts_with($source, 'media/')) {
+        $root = storagePath() . '/';
+        $small = substr($source, 0, -5) . '-small.webp';
+    } else {
+        $root = dirname(__DIR__, 2) . '/';
+        $small = substr($source, 0, -5) . (str_contains($source, 'neighborhood') ? '-739w.webp' : '-380w.webp');
+    }
+    $fullSize = is_file($root . $source) ? getimagesize($root . $source) : false;
+    if (!$fullSize) {
+        return [];
+    }
+    $image = ['src' => '/' . $source, 'width' => $fullSize[0], 'height' => $fullSize[1], 'srcset' => ''];
+    $smallSize = is_file($root . $small) ? getimagesize($root . $small) : false;
+    if ($smallSize && $smallSize[0] < $fullSize[0]) {
+        $image['src'] = '/' . $small;
+        $image['srcset'] = '/' . $small . ' ' . $smallSize[0] . 'w, /' . $source . ' ' . $fullSize[0] . 'w';
+    }
+    return $image;
+}
+
 function saveImageUpload(string $field, int $width): ?string
 {
     $file = $_FILES[$field] ?? null;
@@ -88,7 +115,7 @@ function stageMenuBatchImages(array $uploads): array
     try {
         foreach ($files as $key => $file) {
             try {
-                $staged[$key] = ['name' => $file['name'], 'path' => encodeImageUpload($file, 760, 'batch-media')];
+                $staged[$key] = ['name' => $file['name'], 'path' => encodeImageUpload($file, ITEM_IMAGE_MAX_WIDTH, 'batch-media')];
             } catch (InvalidArgumentException $error) {
                 throw new InvalidArgumentException($file['name'] . '. ' . $error->getMessage());
             }

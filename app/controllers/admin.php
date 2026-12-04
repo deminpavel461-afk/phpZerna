@@ -43,6 +43,7 @@ function handleAdmin(PDO $database, string $path, string $method): void
         return;
     }
     if (!$authorized) {
+        $expired = isset($_SESSION['admin']);
         unset($_SESSION['admin'], $_SESSION['last_active']);
         if ($path === '/admin/landing' && $method === 'POST') {
             landingEditorResponse(401, ['error' => 'session']);
@@ -64,7 +65,10 @@ function handleAdmin(PDO $database, string $path, string $method): void
                 $errors['password'] = 'Проверьте пароль и попробуйте снова.';
             }
         }
-        showAdmin($database, 'login', 'Вход в админ-панель', ['errors' => $errors]);
+        showAdmin($database, 'login', 'Вход в админ-панель', [
+            'errors' => $errors,
+            'notice' => $expired ? 'Сеанс завершился. Войдите снова, чтобы продолжить.' : '',
+        ]);
         return;
     }
     $_SESSION['last_active'] = time();
@@ -153,28 +157,14 @@ function handleAdmin(PDO $database, string $path, string $method): void
         $selectedCategory = $section === 'menu' && is_string($requestedCategory) && isset($categories[$requestedCategory])
             ? $requestedCategory : null;
         if ($item === null && $method === 'GET') {
-            $items = getItems($database, $section);
-            $data = [];
             if ($section === 'menu') {
-                $uncategorized = array_filter($items, static fn (array $row): bool => !isset($categories[$row['category']]));
-                if ($uncategorized && $requestedCategory === 'uncategorized') {
-                    $selectedCategory = 'uncategorized';
-                    $items = $uncategorized;
-                }
-                $selectedCategory ??= array_key_first($categories);
-                $search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 120) : '';
-                if ($search !== '') {
-                    $items = array_filter($items, static fn (array $row): bool => mb_stripos($row['name'], $search) !== false);
-                }
-                $groups = $selectedCategory === 'uncategorized'
-                    ? [['id' => 0, 'name' => 'Без категории', 'items' => $items]]
-                    : groupMenuItems($items, getMenuSubcategories($database), $selectedCategory);
-                $data = ['groups' => $groups, 'search' => $search, 'hasUncategorized' => (bool) $uncategorized];
+                showAdminMenu($database, $categories, $selectedCategory);
+            } else {
+                showAdmin($database, 'items', 'Каталог товаров', [
+                    'section' => $section, 'items' => getItems($database, $section),
+                    'variants' => getVariants($database), 'categories' => $categories,
+                ]);
             }
-            showAdmin($database, $section === 'menu' ? 'menu' : 'items', $section === 'menu' ? 'Меню кофейни' : 'Каталог товаров', $data + [
-                'section' => $section, 'items' => $items, 'variants' => getVariants($database),
-                'categories' => $categories, 'selectedCategory' => $selectedCategory,
-            ]);
             return;
         }
         if ($item !== null) {
@@ -189,6 +179,73 @@ function handleAdmin(PDO $database, string $path, string $method): void
     showAdmin($database, 'error', 'Страница не найдена', ['message' => 'Вернитесь к списку разделов.']);
 }
 
+function adminMenuQuery(string $category, ?int $group = null, string $search = ''): string
+{
+    $params = ['category' => $category];
+    if ($group !== null) {
+        $params['group'] = $group;
+    }
+    if ($search !== '') {
+        $params['q'] = $search;
+    }
+    return '?' . http_build_query($params);
+}
+
+function showAdminMenu(PDO $database, array $categories, ?string $category): void
+{
+    $items = getItems($database, 'menu');
+    $uncategorized = array_filter($items, static fn (array $row): bool => !isset($categories[$row['category']]));
+    if ($uncategorized && ($_GET['category'] ?? null) === 'uncategorized') {
+        $category = 'uncategorized';
+    }
+    $category ??= array_key_first($categories);
+    $subcategories = getMenuSubcategories($database);
+    $groups = $category === 'uncategorized'
+        ? [0 => ['id' => 0, 'name' => 'Без категории', 'items' => $uncategorized]]
+        : groupMenuItems($items, $subcategories, $category);
+    if ($category !== 'uncategorized') {
+        if (count($groups) > 1 && empty($groups[0]['items'])) {
+            unset($groups[0]);
+        } else {
+            $groups[0]['name'] = 'Без подкатегории';
+        }
+    }
+
+    $search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 120) : '';
+    $requestedGroup = filter_var($_GET['group'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    $groupId = $requestedGroup !== false && isset($groups[$requestedGroup]) ? $requestedGroup : array_key_first($groups);
+    $menuQuery = adminMenuQuery($category, $groupId);
+    if (($_GET['category'] ?? null) !== $category || $requestedGroup !== $groupId) {
+        redirect('/admin/menu' . adminMenuQuery($category, $groupId, $search));
+    }
+
+    $rows = $groups[$groupId]['items'] ?? [];
+    if ($search !== '') {
+        $rows = array_filter($rows, static fn (array $row): bool => mb_stripos($row['name'], $search) !== false);
+    }
+    foreach ($rows as &$row) {
+        $row['photo'] = preparePublicImage($row['image']);
+    }
+    unset($row);
+    $categoryCounts = array_count_values(array_column($items, 'category'));
+    $categoryLinks = [];
+    foreach (array_keys($categories) as $key) {
+        $categoryLinks[$key] = '/admin/menu' . adminMenuQuery($key);
+    }
+    $groupLinks = [];
+    foreach (array_keys($groups) as $id) {
+        $groupLinks[$id] = '/admin/menu' . adminMenuQuery($category, $id);
+    }
+    showAdmin($database, 'menu', 'Меню', [
+        'section' => 'menu', 'categories' => $categories, 'selectedCategory' => $category,
+        'categoryName' => $categories[$category] ?? 'Без категории', 'categoryCounts' => $categoryCounts,
+        'categoryLinks' => $categoryLinks, 'groupLinks' => $groupLinks,
+        'categoriesWithGroups' => array_keys(array_filter($subcategories)),
+        'uncategorizedCount' => count($uncategorized), 'groups' => $groups, 'group' => $groups[$groupId],
+        'items' => $rows, 'variants' => getVariants($database), 'search' => $search, 'menuQuery' => $menuQuery,
+    ]);
+}
+
 function importMenuBatch(PDO $database, string $method): void
 {
     $categories = itemCategories('menu');
@@ -200,7 +257,8 @@ function importMenuBatch(PDO $database, string $method): void
     $rows = [];
     $messages = [];
     $files = $_SESSION['menu_batch_images'] ?? [];
-    $listUrl = '/admin/menu?category=' . rawurlencode($category);
+    $group = filter_var($_GET['group'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    $listUrl = '/admin/menu' . adminMenuQuery($category, $group === false ? null : $group);
     if ($method === 'POST') {
         $intent = postText('intent');
         try {
@@ -342,7 +400,8 @@ function editMenuSubcategory(PDO $database, int $id, string $method): void
         showAdmin($database, 'error', 'Подкатегория не найдена', ['section' => 'menu', 'message' => 'Откройте подкатегорию из списка меню.']);
         return;
     }
-    $listUrl = '/admin/menu?category=' . rawurlencode($category);
+    $previousGroup = filter_var($_GET['group'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    $listUrl = '/admin/menu' . adminMenuQuery($category, $id ?: ($previousGroup === false ? null : $previousGroup));
     $errors = [];
     if ($method === 'POST') {
         $group = ['name' => postText('name'), 'position' => postText('position')];
@@ -355,7 +414,7 @@ function editMenuSubcategory(PDO $database, int $id, string $method): void
         if (!$errors) {
             if (saveMenuSubcategory($database, $category, $id, $group['name'], (int) $group['position'])) {
                 $_SESSION['notice'] = 'Подкатегория сохранена.';
-                redirect($listUrl);
+                redirect('/admin/menu' . adminMenuQuery($category, $id ?: (int) $database->lastInsertId()));
             }
             $errors['name'] = 'В этой категории уже есть подкатегория с таким названием.';
         }
@@ -488,6 +547,7 @@ function editContacts(PDO $database, string $method): void
     }
     showAdmin($database, 'contacts', 'Контакты и часы работы', [
         'section' => 'contacts', 'contacts' => $contacts, 'hours' => $hours, 'days' => getDayNames(), 'errors' => $errors,
+        'mapPreview' => preparePublicImage($contacts['map_image']),
         'revision' => $method === 'POST' ? (int) postText('revision') : $revision,
     ]);
 }
@@ -504,8 +564,11 @@ function editItem(PDO $database, string $section, int $id, string $method, array
         return;
     }
     $listUrl = '/admin/' . $section;
+    $requestedGroup = $_GET['group'] ?? null;
     if ($section === 'menu') {
-        $listUrl .= '?category=' . rawurlencode($selectedCategory ?? (isset($categories[$item['category']]) ? $item['category'] : 'uncategorized'));
+        $returnCategory = isset($categories[$item['category']]) ? $item['category'] : 'uncategorized';
+        $returnGroup = $id ? (int) ($item['subcategory_id'] ?? 0) : filter_var($requestedGroup, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        $listUrl .= adminMenuQuery($returnCategory, $returnGroup === false ? null : $returnGroup);
     }
     $revision = $item['revision'] ?? 0;
     $rows = [];
@@ -514,7 +577,6 @@ function editItem(PDO $database, string $section, int $id, string $method, array
     }
     $errors = [];
     $subcategories = $section === 'menu' ? getMenuSubcategories($database) : [];
-    $requestedGroup = $_GET['group'] ?? null;
     if (!$id && is_string($requestedGroup) && isset($subcategories[$item['category']][$requestedGroup])) {
         $item['subcategory'] = $subcategories[$item['category']][$requestedGroup]['name'];
     }
@@ -523,7 +585,7 @@ function editItem(PDO $database, string $section, int $id, string $method, array
         if (!$errors) {
             $upload = null;
             try {
-                $upload = saveImageUpload('image', 760);
+                $upload = saveImageUpload('image', ITEM_IMAGE_MAX_WIDTH);
                 $previous = $item['image'];
                 $item['image'] = $upload ?? $previous;
                 $savedId = saveItem($database, $section, $id, $item, $variants, (int) postText('revision'));
@@ -549,7 +611,7 @@ function editItem(PDO $database, string $section, int $id, string $method, array
     }
     showAdmin($database, 'item', $id ? 'Редактирование позиции' : 'Новая позиция', [
         'section' => $section, 'item' => $item, 'categories' => $categories, 'rows' => $rows ?: [['', '']],
-        'subcategories' => $subcategories,
+        'subcategories' => $subcategories, 'itemPreview' => preparePublicImage($item['image']),
         'errors' => $errors, 'revision' => $method === 'POST' ? (int) postText('revision') : $revision, 'listUrl' => $listUrl,
     ]);
 }

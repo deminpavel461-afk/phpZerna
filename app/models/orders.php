@@ -118,7 +118,7 @@ function pruneExpiredOrders(PDO $database, int $now, bool $apply): int
     return $apply ? $statement->rowCount() : (int) $statement->fetchColumn();
 }
 
-function listOrders(PDO $database, string $status, ?int $number, ?int $from, ?int $until, int $page): array
+function listOrders(PDO $database, string $status, ?int $number, ?int $from, ?int $until, int $page, bool $newestFirst = false): array
 {
     $where = [];
     $params = [];
@@ -146,7 +146,7 @@ function listOrders(PDO $database, string $status, ?int $number, ?int $from, ?in
     $pageSize = 25;
     $pages = max(1, (int) ceil($count->fetchColumn() / $pageSize));
     $page = min($page, $pages);
-    $sort = $status === 'new' ? 'created_at ASC, id ASC' : 'created_at DESC, id DESC';
+    $sort = $status === 'new' && !$newestFirst ? 'created_at ASC, id ASC' : 'created_at DESC, id DESC';
     $rows = $database->prepare('SELECT id, first_name, last_name, subtotal, delivery_fee, status, created_at FROM orders'
         . $filter . ' ORDER BY ' . $sort . ' LIMIT ? OFFSET ?');
     $rows->execute([...$params, $pageSize, ($page - 1) * $pageSize]);
@@ -160,6 +160,34 @@ function listActiveOrders(PDO $database, array $statuses): array
         FROM orders WHERE status IN (' . $placeholders . ') ORDER BY created_at, id');
     $statement->execute($statuses);
     return $statement->fetchAll();
+}
+
+function getOrderSummary(PDO $database, DateTimeImmutable $day): array
+{
+    $active = $database->query("SELECT status, COUNT(*) FROM orders
+        WHERE status IN ('new', 'confirmed', 'preparing', 'courier') GROUP BY status")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $active = array_replace(['new' => 0, 'confirmed' => 0, 'preparing' => 0, 'courier' => 0], $active);
+
+    $delivered = $database->prepare("SELECT COUNT(*) AS count, COALESCE(SUM(subtotal + COALESCE(delivery_fee, 0)), 0) AS total
+        FROM orders JOIN (SELECT DISTINCT order_id FROM order_events
+            WHERE status = 'delivered' AND created_at >= ? AND created_at < ?) AS deliveries ON deliveries.order_id = orders.id");
+    $delivered->execute([$day->getTimestamp(), $day->modify('+1 day')->getTimestamp()]);
+
+    $ranges = [];
+    $start = $day->modify('-6 days');
+    for ($i = 0; $i < 7; $i++) {
+        $end = $start->modify('+1 day');
+        array_push($ranges, $start->format('d.m'), $start->getTimestamp(), $end->getTimestamp());
+        $start = $end;
+    }
+    $series = $database->prepare('WITH days(label, start, finish) AS (VALUES (?, ?, ?), (?, ?, ?), (?, ?, ?),
+        (?, ?, ?), (?, ?, ?), (?, ?, ?), (?, ?, ?))
+        SELECT days.label, COUNT(orders.id) FROM days LEFT JOIN orders
+        ON orders.created_at >= days.start AND orders.created_at < days.finish
+        GROUP BY days.start, days.label ORDER BY days.start');
+    $series->execute($ranges);
+
+    return ['active' => $active, 'delivered' => $delivered->fetch(), 'series' => $series->fetchAll(PDO::FETCH_KEY_PAIR)];
 }
 
 function getOrderItems(PDO $database, int $id): array

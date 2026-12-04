@@ -36,31 +36,6 @@ function describeOpeningHours(array $hours): string
     return implode(', ', $parts);
 }
 
-function preparePublicImage(string $source): array
-{
-    if ($source === '') {
-        return [];
-    }
-    if (str_starts_with($source, 'media/')) {
-        $root = storagePath() . '/';
-        $small = substr($source, 0, -5) . '-small.webp';
-    } else {
-        $root = dirname(__DIR__, 2) . '/';
-        $small = substr($source, 0, -5) . (str_contains($source, 'neighborhood') ? '-739w.webp' : '-380w.webp');
-    }
-    $fullSize = is_file($root . $source) ? getimagesize($root . $source) : false;
-    if (!$fullSize) {
-        return [];
-    }
-    $image = ['src' => '/' . $source, 'width' => $fullSize[0], 'height' => $fullSize[1], 'srcset' => ''];
-    $smallSize = is_file($root . $small) ? getimagesize($root . $small) : false;
-    if ($smallSize && $smallSize[0] < $fullSize[0]) {
-        $image['src'] = '/' . $small;
-        $image['srcset'] = '/' . $small . ' ' . $smallSize[0] . 'w, /' . $source . ' ' . $fullSize[0] . 'w';
-    }
-    return $image;
-}
-
 function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingForm = []): void
 {
     $database->beginTransaction();

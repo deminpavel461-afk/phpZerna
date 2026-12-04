@@ -1,4 +1,4 @@
-<?php render('admin/orders-views', ['boardView' => false]); ?>
+<?php render('admin/orders-views', ['ordersView' => 'list']); ?>
 <div class="admin__orders-filters">
     <form class="admin__form" action="/admin/orders" method="get" aria-label="Поиск заказа">
         <div class="admin__order-filter-fields">
@@ -34,10 +34,16 @@
     </form>
 </div>
 <?php if ($orders): ?>
+    <div class="admin__order-workspace">
+    <section class="admin__panel" aria-labelledby="orders-list-heading">
+    <h2 id="orders-list-heading"><?= $status === 'history' ? 'Завершённые' : 'Список заказов' ?></h2>
     <ul class="admin__order-list" aria-label="Список заказов">
         <?php foreach ($orders as $row): ?>
-            <li class="admin__order-row">
-                <a href="/admin/orders/<?= escape($row['id']) ?>" aria-label="Заказ №<?= escape($row['id']) ?>">№<?= escape($row['id']) ?></a>
+            <li class="admin__order-row<?= (int) $row['id'] === $selectedId ? ' admin__order-row--selected' : '' ?>">
+                <a class="admin__order-preview-link" href="/admin/orders?<?= escape(http_build_query($listQuery + ['selected' => $row['id']])) ?>"
+                    aria-label="Заказ №<?= escape($row['id']) ?>"<?= (int) $row['id'] === $selectedId ? ' aria-current="true"' : '' ?>>№<?= escape($row['id']) ?></a>
+                <a class="admin__order-detail-link" href="/admin/orders/<?= escape($row['id']) ?>?<?= escape(http_build_query(['origin' => 'list'] + $listQuery)) ?>"
+                    aria-label="Заказ №<?= escape($row['id']) ?>">№<?= escape($row['id']) ?></a>
                 <span><?= escape($row['first_name'] . ' ' . $row['last_name']) ?></span>
                 <time datetime="<?= escape(gmdate(DATE_ATOM, (int) $row['created_at'])) ?>"><?= escape($row['display_time']) ?></time>
                 <strong title="<?= $row['delivery_fee'] === null ? 'Сумма позиций' : 'Сумма с доставкой' ?>"><?= escape(rubles($row['subtotal'] + ($row['delivery_fee'] ?? 0))) ?></strong>
@@ -52,6 +58,17 @@
             <?php if ($nextUrl): ?><a href="<?= escape($nextUrl) ?>">Следующая</a><?php endif; ?>
         </nav>
     <?php endif; ?>
+    </section>
+    <?php if ($preview): ?>
+        <section class="admin__panel admin__order-preview" aria-labelledby="order-preview-heading">
+            <div class="admin__order-preview-heading">
+                <h2 id="order-preview-heading">Заказ №<?= escape($selectedId) ?></h2>
+                <a href="/admin/orders/<?= escape($selectedId) ?>?<?= escape(http_build_query(['origin' => 'list'] + $listQuery)) ?>">Открыть отдельно</a>
+            </div>
+            <?php render('admin/order', $preview + ['csrf' => $csrf, 'embedded' => true]); ?>
+        </section>
+    <?php endif; ?>
+    </div>
 <?php elseif (!$errors): ?>
     <p class="admin__empty"><?= $status === 'new' && $query['number'] === null && !$query['from'] && !$query['to']
         ? 'Новых заказов нет.' : 'Заказы по этим условиям не найдены.' ?></p>
