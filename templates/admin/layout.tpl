@@ -44,7 +44,7 @@
                         <?php foreach ($navigation as $key => $label): ?>
                             <a href="/admin/<?= escape($key) ?>"<?= $section === $key ? ' aria-current="page"' : '' ?>
                                 <?= $key === 'orders' ? 'aria-label="Заказы, новых ' . escape($newOrderCount) . '"' : '' ?>>
-                                <svg class="admin__icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="/assets/icons/admin.svg#<?= escape(['orders' => 'receipt', 'menu' => 'coffee', 'contacts' => 'clock-3', 'landing' => 'file-text', 'mail' => 'mail', 'migrations' => 'file-text', 'backups' => 'file-text', 'password' => 'key-round'][$key]) ?>"></use></svg>
+                                <svg class="admin__icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="/assets/icons/admin.svg#<?= escape(['orders' => 'receipt', 'menu' => 'coffee', 'contacts' => 'clock-3', 'landing' => 'file-text', 'reviews' => 'file-text', 'mail' => 'mail', 'migrations' => 'file-text', 'backups' => 'file-text', 'password' => 'key-round'][$key]) ?>"></use></svg>
                                 <?= escape($label) ?>
                                 <?php if ($key === 'orders'): ?>
                                     <span class="admin__nav-count" aria-hidden="true"><?= escape($newOrderCount) ?></span>

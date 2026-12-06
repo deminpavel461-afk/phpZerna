@@ -25,7 +25,7 @@ function showAdmin(PDO $database, string $page, string $title, array $data = [])
     $signedIn = isset($data['section']);
     $navigation = $recovery
         ? ['migrations' => 'Обновления базы', 'backups' => 'Резервные копии']
-        : ['orders' => 'Заказы', 'menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга',
+        : ['orders' => 'Заказы', 'menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга', 'reviews' => 'Отзывы',
             'mail' => 'Почта', 'migrations' => 'Обновления базы', 'backups' => 'Резервные копии', 'password' => 'Пароль'];
     $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/admin', PHP_URL_PATH) ?: '/admin';
     render('admin/layout', $data + [
@@ -131,6 +131,20 @@ function handleAdmin(PDO $database, string $path, string $method, array $migrati
     }
     if ($path === '/admin/migrations/read' && $method === 'POST') {
         acknowledgeMigrationBanner($database);
+        return;
+    }
+    if ($path === '/admin/reviews') {
+        if ($method === 'GET') {
+            showAdmin($database, 'reviews', 'Отзывы', ['section' => 'reviews', 'reviews' => getReviews($database)]);
+        } else {
+            header('Allow: GET, HEAD');
+            http_response_code(405);
+        }
+        return;
+    }
+    if (preg_match('~^/admin/reviews/(new|[1-9][0-9]*)$~D', $path, $matches)) {
+        $id = $matches[1] === 'new' ? null : (filter_var($matches[1], FILTER_VALIDATE_INT) ?: 0);
+        editAdminReview($database, $id, $method);
         return;
     }
     if ($path === '/admin/contacts') {

@@ -45,6 +45,7 @@ function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingFo
     $subcategories = getMenuSubcategories($database);
     $catalog = getItems($database, 'catalog', true);
     $variants = getVariants($database);
+    $reviews = getReviews($database, true);
     $copy = getLandingCopy($database);
     $bookingEnabled = $editorCsrf === null && mailEnabled(getMailSettings($database));
     $database->commit();
@@ -60,6 +61,10 @@ function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingFo
         $item['photo'] = preparePublicImage($item['image']);
         $items[$item['section']][] = $item;
     }
+    foreach ($reviews as &$review) {
+        $review['portrait'] = preparePublicImage($review['image']);
+    }
+    unset($review);
     $menuCategories = itemCategories('menu');
     $menuGroups = [];
     foreach ($menuCategories as $category => $label) {
@@ -93,6 +98,7 @@ function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingFo
     render('landing', compact('contacts', 'hours', 'address', 'description', 'phone', 'phoneHref', 'mapImage') + [
         'landingStyles' => versionedStylesheetImports('/assets/css/main.css'),
         'publicSiteOrigin' => getPublicSiteOrigin(),
+        'reviews' => $reviews,
         'menuGroups' => $menuGroups, 'catalogItems' => $items['catalog'] ?? [],
         'menuCategories' => $menuCategories, 'catalogCategories' => itemCategories('catalog'),
         'landingText' => $landingText, 'editor' => $editor, 'editorCsrf' => $editorCsrf, 'editorRevision' => $copy['revision'], 'editorMigrationBanner' => $editorMigrationBanner,

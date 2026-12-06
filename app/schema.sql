@@ -155,3 +155,14 @@ CREATE TABLE IF NOT EXISTS customer_mail_quota (
 );
 
 CREATE INDEX IF NOT EXISTS customer_mail_quota_expiry ON customer_mail_quota (created_at);
+
+CREATE TABLE IF NOT EXISTS reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    author TEXT NOT NULL,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    body TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT '',
+    image TEXT NOT NULL DEFAULT '',
+    published INTEGER NOT NULL DEFAULT 1 CHECK (published IN (0, 1)),
+    revision INTEGER NOT NULL DEFAULT 1
+);

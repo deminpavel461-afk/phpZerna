@@ -14,6 +14,7 @@
     <script src="assets/js/modules/section-navigation.js" defer></script>
     <script src="assets/js/modules/cart.js" defer></script>
     <script src="assets/js/modules/menu-navigation.js" defer></script>
+    <script src="assets/js/modules/reviews-carousel.js" defer></script>
 </head>
 <body id="top" class="landing-page">
     <a class="skip-link" href="#main">К содержанию</a>
@@ -230,44 +231,60 @@
 
             <section class="reviews section" id="reviews" aria-labelledby="reviews-title">
                 <div class="container">
-                    <div class="reviews__header">
-                        <div>
-                            <h2 class="section-title" id="reviews-title">Отзывы гостей</h2>
-                            <p class="section-copy">Примеры для макета. Авторы вымышлены, портреты иллюстративные.</p>
+                    <h2 class="section-title reviews__heading" id="reviews-title">Отзывы гостей</h2>
+                    <p class="section-copy reviews__intro">Примеры для макета. Авторы вымышлены, портреты иллюстративные.</p>
+                    <div class="reviews__carousel" data-reviews-carousel>
+                        <div class="reviews__grid" data-reviews-grid>
+                            <article class="reviews__card" data-review>
+                                <img class="reviews__portrait" src="assets/images/review-alexey-62w.webp" srcset="assets/images/review-alexey-62w.webp 62w, assets/images/review-alexey-124w.webp 124w, assets/images/review-alexey.webp 256w" sizes="(min-width: 70rem) 126px, (min-width: 54rem) 11.25vw, 96px" alt="" width="62" height="62" loading="lazy">
+                                <h3 class="reviews__author" data-review-author>Алексей</h3>
+                                <p class="reviews__rating">
+                                    <span class="visually-hidden">Демонстрационная оценка 5 из 5</span>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                </p>
+                                <blockquote class="reviews__quote">Зашёл за капучино по дороге на работу. Попросил сделать напиток с собой и без сиропа. Забрал стакан и продолжил путь до метро.</blockquote>
+                            </article>
+                            <article class="reviews__card" data-review>
+                                <img class="reviews__portrait" src="assets/images/review-marina-62w.webp" srcset="assets/images/review-marina-62w.webp 62w, assets/images/review-marina-124w.webp 124w, assets/images/review-marina.webp 256w" sizes="(min-width: 70rem) 126px, (min-width: 54rem) 11.25vw, 96px" alt="" width="62" height="62" loading="lazy">
+                                <h3 class="reviews__author" data-review-author>Марина</h3>
+                                <p class="reviews__rating">
+                                    <span class="visually-hidden">Демонстрационная оценка 5 из 5</span>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                </p>
+                                <blockquote class="reviews__quote">Взяла кофе и миндальный круассан. У круассана хрустящая корочка, а внутри мягкая миндальная начинка. Села у окна и спокойно позавтракала перед прогулкой.</blockquote>
+                            </article>
+                            <article class="reviews__card" data-review>
+                                <img class="reviews__portrait" src="assets/images/review-anna-62w.webp" srcset="assets/images/review-anna-62w.webp 62w, assets/images/review-anna-124w.webp 124w, assets/images/review-anna.webp 256w" sizes="(min-width: 70rem) 126px, (min-width: 54rem) 11.25vw, 96px" alt="" width="62" height="62" loading="lazy">
+                                <h3 class="reviews__author" data-review-author>Анна</h3>
+                                <p class="reviews__rating">
+                                    <span class="visually-hidden">Демонстрационная оценка 4 из 5</span>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star reviews__star--filled" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" class="reviews__star" aria-hidden="true" focusable="false"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+                                </p>
+                                <blockquote class="reviews__quote">Зашла с ноутбуком между встречами. Выбрала столик у розетки, подключилась к Wi‑Fi и разобрала почту за чашкой фильтра. В зале было тихо.</blockquote>
+                            </article>
                         </div>
-                        <ul class="reviews__sources" aria-label="Площадки с отзывами">
-                            <li><img src="assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>Яндекс Карты</strong><small>Рейтинг уточняется</small></span></li>
-                            <li><img src="assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>2ГИС</strong><small>Рейтинг уточняется</small></span></li>
-                        </ul>
-                    </div>
-                    <div class="reviews__grid">
-                        <article class="reviews__card card-motion" tabindex="0">
-                            <div class="reviews__author">
-                                <img class="reviews__portrait" src="assets/images/review-alexey-62w.webp" srcset="assets/images/review-alexey-62w.webp 62w, assets/images/review-alexey-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
-                                <p><strong>Алексей</strong><span>Кофе с собой</span></p>
-                            </div>
-                            <h3 class="reviews__title"><img src="assets/icons/quote.svg" alt="" width="18" height="18"> Капучино по дороге</h3>
-                            <blockquote>«Зашёл за капучино по дороге на работу. Попросил сделать напиток с собой и без сиропа. Забрал стакан и продолжил путь до метро.»</blockquote>
-                            <p class="reviews__example">Пример отзыва</p>
-                        </article>
-                        <article class="reviews__card card-motion" tabindex="0">
-                            <div class="reviews__author">
-                                <img class="reviews__portrait" src="assets/images/review-marina-62w.webp" srcset="assets/images/review-marina-62w.webp 62w, assets/images/review-marina-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
-                                <p><strong>Марина</strong><span>Выпечка</span></p>
-                            </div>
-                            <h3 class="reviews__title"><img src="assets/icons/quote.svg" alt="" width="18" height="18"> Завтрак у окна</h3>
-                            <blockquote>«Взяла кофе и миндальный круассан. У круассана хрустящая корочка, а внутри мягкая миндальная начинка. Села у окна и спокойно позавтракала перед прогулкой.»</blockquote>
-                            <p class="reviews__example">Пример отзыва</p>
-                        </article>
-                        <article class="reviews__card card-motion" tabindex="0">
-                            <div class="reviews__author">
-                                <img class="reviews__portrait" src="assets/images/review-anna-62w.webp" srcset="assets/images/review-anna-62w.webp 62w, assets/images/review-anna-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
-                                <p><strong>Анна</strong><span>Работа в кофейне</span></p>
-                            </div>
-                            <h3 class="reviews__title"><img src="assets/icons/quote.svg" alt="" width="18" height="18"> Столик для ноутбука</h3>
-                            <blockquote>«Зашла с ноутбуком между встречами. Выбрала столик у розетки, подключилась к Wi‑Fi и разобрала почту за чашкой фильтра. В зале было тихо.»</blockquote>
-                            <p class="reviews__example">Пример отзыва</p>
-                        </article>
+                        <div class="reviews__controls" data-review-controls hidden>
+                            <button class="reviews__button reviews__button--previous" type="button" aria-label="Предыдущий отзыв" data-review-previous>
+                                <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m17 4-10 8 10 8"/></svg>
+                            </button>
+                            <button class="reviews__button reviews__button--next" type="button" aria-label="Следующий отзыв" data-review-next>
+                                <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 4 10 8-10 8"/></svg>
+                            </button>
+                        </div>
+                        <div class="reviews__pagination" role="group" aria-label="Выбрать отзыв" data-review-pagination hidden></div>
+                        <p class="visually-hidden" role="status" data-review-status></p>
                     </div>
                 </div>
             </section>

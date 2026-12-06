@@ -33,6 +33,9 @@
         <script src="<?= escape(versionedAsset('/assets/js/modules/cart.js')) ?>" defer></script>
     <?php endif; ?>
     <script src="<?= escape(versionedAsset('/assets/js/modules/menu-navigation.js')) ?>" defer></script>
+    <?php if (count($reviews) > 1): ?>
+        <script src="<?= escape(versionedAsset('/assets/js/modules/reviews-carousel.js')) ?>" defer></script>
+    <?php endif; ?>
 </head>
 <body id="top" class="landing-page<?= $editor ? ' landing-edit-mode' : '' ?>">
     <a class="skip-link" href="#main">К содержанию</a>
@@ -54,7 +57,7 @@
                     <?php if ($catalogItems): ?><a href="#catalog">Каталог</a><?php endif; ?>
                     <a href="#benefits">Почему у нас</a>
                     <a href="#atmosphere">Атмосфера</a>
-                    <a href="#reviews">Отзывы</a>
+                    <?php if ($reviews || $editor): ?><a href="#reviews">Отзывы</a><?php endif; ?>
                     <a href="#visit">Контакты</a>
                     <a class="site-header__reservation" href="#order">Бронь</a>
                 </nav>
@@ -223,49 +226,7 @@
                 </div>
             </section>
 
-            <section class="reviews section" id="reviews" aria-labelledby="reviews-title">
-                <div class="container">
-                    <div class="reviews__header">
-                        <div>
-                            <h2 class="section-title" id="reviews-title"><?= $landingText('reviews.title') ?></h2>
-                            <p class="section-copy">Примеры для макета. Авторы вымышлены, портреты иллюстративные.</p>
-                        </div>
-                        <ul class="reviews__sources" aria-label="Площадки с отзывами">
-                            <li><img src="/assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>Яндекс Карты</strong><small>Рейтинг уточняется</small></span></li>
-                            <li><img src="/assets/icons/star.svg" alt="" width="20" height="20"> <span><strong>2ГИС</strong><small>Рейтинг уточняется</small></span></li>
-                        </ul>
-                    </div>
-                    <div class="reviews__grid">
-                        <article class="reviews__card card-motion" tabindex="0">
-                            <div class="reviews__author">
-                                <img class="reviews__portrait" src="/assets/images/review-alexey-62w.webp" srcset="/assets/images/review-alexey-62w.webp 62w, /assets/images/review-alexey-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
-                                <p><strong>Алексей</strong><span>Кофе с собой</span></p>
-                            </div>
-                            <h3 class="reviews__title"><img src="/assets/icons/quote.svg" alt="" width="18" height="18"> Капучино по дороге</h3>
-                            <blockquote>«Зашёл за капучино по дороге на работу. Попросил сделать напиток с собой и без сиропа. Забрал стакан и продолжил путь до метро.»</blockquote>
-                            <p class="reviews__example">Пример отзыва</p>
-                        </article>
-                        <article class="reviews__card card-motion" tabindex="0">
-                            <div class="reviews__author">
-                                <img class="reviews__portrait" src="/assets/images/review-marina-62w.webp" srcset="/assets/images/review-marina-62w.webp 62w, /assets/images/review-marina-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
-                                <p><strong>Марина</strong><span>Выпечка</span></p>
-                            </div>
-                            <h3 class="reviews__title"><img src="/assets/icons/quote.svg" alt="" width="18" height="18"> Завтрак у окна</h3>
-                            <blockquote>«Взяла кофе и миндальный круассан. У круассана хрустящая корочка, а внутри мягкая миндальная начинка. Села у окна и спокойно позавтракала перед прогулкой.»</blockquote>
-                            <p class="reviews__example">Пример отзыва</p>
-                        </article>
-                        <article class="reviews__card card-motion" tabindex="0">
-                            <div class="reviews__author">
-                                <img class="reviews__portrait" src="/assets/images/review-anna-62w.webp" srcset="/assets/images/review-anna-62w.webp 62w, /assets/images/review-anna-124w.webp 124w" sizes="62px" alt="" width="62" height="62" loading="lazy">
-                                <p><strong>Анна</strong><span>Работа в кофейне</span></p>
-                            </div>
-                            <h3 class="reviews__title"><img src="/assets/icons/quote.svg" alt="" width="18" height="18"> Столик для ноутбука</h3>
-                            <blockquote>«Зашла с ноутбуком между встречами. Выбрала столик у розетки, подключилась к Wi‑Fi и разобрала почту за чашкой фильтра. В зале было тихо.»</blockquote>
-                            <p class="reviews__example">Пример отзыва</p>
-                        </article>
-                    </div>
-                </div>
-            </section>
+            <?php render('components/reviews', compact('reviews', 'editor', 'landingText')); ?>
 
             <section class="visit section" id="visit" aria-labelledby="visit-title">
                 <div class="container visit__inner">
