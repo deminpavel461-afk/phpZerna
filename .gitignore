@@ -2,6 +2,7 @@
 Thumbs.db
 /dist/
 /dist-php/
+/dist-php.zip
 /.dist-php-stage-*/
 /storage/*
 !/storage/.htaccess

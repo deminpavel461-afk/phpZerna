@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="<?= escape($description) ?>">
     <title>Зерна — кофейня · <?= escape($contacts['short_address']) ?></title>
+    <?php if (!$editor): ?>
+        <link rel="canonical" href="<?= escape($publicSiteOrigin . '/') ?>">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="<?= escape($publicSiteOrigin . '/') ?>">
+        <meta property="og:title" content="Кофейня «Зёрна»">
+        <meta property="og:description" content="Демонстрационный сайт кофейни «Зёрна». Меню, доставка и бронирование столика.">
+        <meta property="og:image" content="<?= escape($publicSiteOrigin . '/assets/images/hero.webp') ?>">
+    <?php endif; ?>
     <link rel="describedby" href="/llms.txt">
     <meta name="theme-color" content="#2e5040">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -82,7 +90,7 @@
                 <div class="container menu__panel menu__panel--managed">
                     <div class="menu__heading">
                         <h2 class="section-title" id="menu-title"><?= $landingText('menu.title') ?></h2>
-                        <p class="menu__delivery">Доставка · <?= escape(rubles($deliveryFee)) ?></p>
+                        <p class="menu__delivery">Доставка <?= escape(rubles($deliveryFee)) ?> при заказе от <?= escape(rubles($deliveryMinimum)) ?></p>
                     </div>
                     <div class="menu__toolbar">
                         <?php if ($menuGroups): ?>
@@ -340,7 +348,7 @@
                         </fieldset>
                         <div class="order-form__footer">
                             <p id="order-note"><?php if ($bookingEnabled): ?>
-                                Сотрудник подтвердит бронь по телефону. <a href="<?= escape($privacyUrl) ?>">Политика обработки данных</a>.
+                                Демо-форма. Для проверки используйте вымышленные данные. <a href="<?= escape($privacyUrl) ?>">Политика обработки данных</a>.
                             <?php else: ?>Форма брони временно недоступна.<?php endif; ?></p>
                             <button class="button" type="submit" <?= $bookingEnabled ? '' : 'disabled' ?>>Отправить заявку</button>
                         </div>
@@ -391,6 +399,7 @@
                             <div data-cart-delivery-summary="<?= escape($deliveryFee) ?>">
                                 <p class="cart__total">Доставка <strong><?= escape(rubles($deliveryFee)) ?></strong></p>
                                 <p class="cart__total">Итого <strong data-cart-grand-total></strong></p>
+                                <p class="cart__feedback" data-cart-minimum="<?= escape($deliveryMinimum) ?>" hidden></p>
                             </div>
                         <?php endif; ?>
                     </div>
@@ -433,7 +442,9 @@
                                 <?php if ($editor): ?>
                                     <p>Демонстрационная форма доставки.</p>
                                 <?php else: ?>
-                                    <p>Администратор подтвердит время доставки.</p>
+                                    <p>Принимаем заказы круглосуточно. Доставка в радиусе <?= escape($deliveryRadius) ?> км.
+                                        Администратор подтвердит адрес и время доставки.</p>
+                                    <p>Демо-форма. Для проверки используйте вымышленные данные.</p>
                                     <p><a href="<?= escape($privacyUrl) ?>" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a></p>
                                 <?php endif; ?>
                             </div>

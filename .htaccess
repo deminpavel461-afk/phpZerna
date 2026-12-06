@@ -6,9 +6,14 @@ RewriteEngine On
 RewriteRule "(^|/)\.(?!well-known(?:/|$))" - [F,END]
 RewriteRule ^(?:app|templates|storage|config|tools|bin|docs|dist(?:-php)?)(?:/|$) - [F,END,NC]
 RewriteRule ^(?:info\.php|ADMIN-PLAN\.md|LANDING-EDITOR-PLAN\.md|DELIVERY-ORDERS-PLAN\.md|MIGRATIONS-PLAN\.md|DESIGN\.md|AGENTS\.md)$ - [F,END,NC]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?zerna24\.ru(?::[0-9]+)?$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+RewriteRule !^\.well-known/acme-challenge/ https://zerna24.ru%{REQUEST_URI} [R=301,L,NE]
+
 RewriteCond %{DOCUMENT_ROOT}/.deploying -f
 RewriteRule !^maintenance\.html$ - [R=503,END]
-RewriteRule ^(?:admin(?:/.*)?|orders/?|bookings/?|privacy/?|media/.*|llms\.txt|index\.html)$ index.php [END]
+RewriteRule ^(?:admin(?:/.*)?|orders/?|bookings/?|privacy/?|media/.*|llms\.txt|index\.html)$ /index.php [L]
 
 <IfModule mod_headers.c>
     <Files "maintenance.html">

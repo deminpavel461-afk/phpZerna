@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 const ORDER_DELIVERY_FEE = 200;
+const ORDER_MINIMUM_SUBTOTAL = 1000;
+const ORDER_DELIVERY_RADIUS_KM = 20;
 const ORDER_RETENTION_DAYS = 30;
 
 function reserveOrderAttempt(PDO $database, string $client, int $now): bool
@@ -63,6 +65,11 @@ function persistDeliveryOrder(PDO $database, string $key, string $fingerprint, a
     }
     if ($changes) {
         return [409, ['errors' => ['items' => 'Меню изменилось. Проверьте корзину и снова отправьте заказ.'], 'changes' => $changes]];
+    }
+
+    if ($subtotal < ORDER_MINIMUM_SUBTOTAL) {
+        return [422, ['errors' => ['items' => 'Добавьте товары на сумму не менее '
+            . number_format(ORDER_MINIMUM_SUBTOTAL, 0, ',', ' ') . ' ₽ без учёта доставки.']]];
     }
 
     $database->prepare('INSERT INTO orders

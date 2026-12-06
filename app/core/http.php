@@ -7,6 +7,11 @@ function escape(string|int|null $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function getPublicSiteOrigin(): string
+{
+    return trim(file_get_contents(dirname(__DIR__) . '/site-url.txt'));
+}
+
 function render(string $template, array $data = []): void
 {
     extract($data, EXTR_SKIP);

@@ -47,7 +47,7 @@ function collect(directory, allowed, strict = false) {
 function collectRelease() {
     for (const file of [
         '.htaccess', 'index.php', 'maintenance.html', 'manifest.webmanifest',
-        'app/landing-copy.php', 'app/schema.sql', 'app/seed.sql',
+        'app/landing-copy.php', 'app/schema.sql', 'app/seed.sql', 'app/site-url.txt',
         'bin/setup.php', 'bin/verify-release.php', 'bin/purge-orders.php', 'bin/send-mail.php',
     ]) {
         include(file);
@@ -77,6 +77,17 @@ function collectRelease() {
         throw new Error('Не найден флаг собранного PHP-релиза.');
     }
     files.set(bootstrap, Buffer.from(source.replace(developmentFlag, 'const ZERNA_PACKAGED_RELEASE = true;')));
+
+    const siteOrigin = files.get('app/site-url.txt').toString('utf8').trim();
+    const siteUrl = new URL(siteOrigin);
+    if (siteUrl.protocol !== 'https:' || siteUrl.origin !== siteOrigin || !siteUrl.hostname.includes('.')) {
+        throw new Error('Укажите основной HTTPS-адрес сайта без пути в app/site-url.txt.');
+    }
+    files.set('robots.txt', Buffer.from('User-agent: *\nDisallow: /admin\nDisallow: /storage/\n\nSitemap: '
+        + siteOrigin + '/sitemap.xml\n'));
+    files.set('sitemap.xml', Buffer.from('<?xml version="1.0" encoding="UTF-8"?>\n'
+        + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + '    <url><loc>' + siteOrigin + '/</loc></url>\n</urlset>\n'));
 
     return migrations.at(-1);
 }

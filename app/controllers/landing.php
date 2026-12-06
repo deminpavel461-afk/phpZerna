@@ -92,10 +92,12 @@ function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingFo
     };
     render('landing', compact('contacts', 'hours', 'address', 'description', 'phone', 'phoneHref', 'mapImage') + [
         'landingStyles' => versionedStylesheetImports('/assets/css/main.css'),
+        'publicSiteOrigin' => getPublicSiteOrigin(),
         'menuGroups' => $menuGroups, 'catalogItems' => $items['catalog'] ?? [],
         'menuCategories' => $menuCategories, 'catalogCategories' => itemCategories('catalog'),
         'landingText' => $landingText, 'editor' => $editor, 'editorCsrf' => $editorCsrf, 'editorRevision' => $copy['revision'], 'editorMigrationBanner' => $editorMigrationBanner,
         'privacyUrl' => $privacyUrl, 'deliveryFee' => ORDER_DELIVERY_FEE,
+        'deliveryMinimum' => ORDER_MINIMUM_SUBTOTAL, 'deliveryRadius' => ORDER_DELIVERY_RADIUS_KM,
         'bookingEnabled' => $bookingEnabled,
         'bookingReceived' => !$editor && ($_GET['booking'] ?? null) === 'received',
         'bookingForm' => $bookingForm + ['key' => bin2hex(random_bytes(16)), 'values' => [], 'errors' => []],

@@ -14,7 +14,7 @@ function migrationJournalPath(string $id): string
 function migrationJournalUrl(string $id): string
 {
     $path = migrationJournalPath($id);
-    $origin = rtrim(getenv('ZERNA_SITE_URL') ?: '', '/');
+    $origin = rtrim(getenv('ZERNA_SITE_URL') ?: getPublicSiteOrigin(), '/');
     $parts = parse_url($origin);
     if (!is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])
         || array_intersect_key($parts, array_flip(['user', 'pass', 'query', 'fragment', 'path']))

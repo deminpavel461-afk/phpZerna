@@ -30,7 +30,8 @@ function verifyApplicationRelease(string $directory, bool $ignoreMaintenance = f
 
     $files = $manifest['files'];
     foreach (['.htaccess', 'index.php', 'maintenance.html', 'app/core/release.php', 'app/schema.sql', 'app/seed.sql',
-        'bin/setup.php', 'bin/verify-release.php', 'bin/purge-orders.php', 'bin/send-mail.php', 'manifest.webmanifest'] as $required) {
+        'bin/setup.php', 'bin/verify-release.php', 'bin/purge-orders.php', 'bin/send-mail.php', 'manifest.webmanifest',
+        'app/site-url.txt', 'robots.txt', 'sitemap.xml'] as $required) {
         if (!isset($files[$required])) {
             throw new ApplicationReleaseException('Не заполнен список обязательных файлов релиза.');
         }

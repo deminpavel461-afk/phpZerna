@@ -11,6 +11,8 @@
     const total = cart.querySelector('[data-cart-total]');
     const deliverySummary = cart.querySelector('[data-cart-delivery-summary]');
     const grandTotal = cart.querySelector('[data-cart-grand-total]');
+    const minimumNotice = cart.querySelector('[data-cart-minimum]');
+    const minimumSubtotal = Number(minimumNotice?.dataset.cartMinimum ?? 0);
     const template = document.querySelector('[data-cart-row]');
     const cards = [...document.querySelectorAll('[data-product]')];
     const form = cart.querySelector('[data-delivery-form]');
@@ -88,9 +90,16 @@
         saveCart();
     }
 
-    function updateSubmit() {
+    function updateSubmit(sum) {
         if (!form) return;
-        submit.disabled = sending || !entries.size || [...entries.values()].some((entry) => entry.price === null);
+        const belowMinimum = sum < minimumSubtotal;
+        submit.disabled = sending || !entries.size || (!attempt && belowMinimum)
+            || [...entries.values()].some((entry) => entry.price === null);
+        if (minimumNotice) {
+            minimumNotice.hidden = !belowMinimum || !entries.size || Boolean(attempt);
+            minimumNotice.textContent = belowMinimum
+                ? "До минимальной суммы заказа не хватает " + rubles.format(minimumSubtotal - sum) + "." : "";
+        }
         submit.textContent = attempt && !sending ? 'Повторить отправку' : 'Отправить заказ';
     }
 
@@ -109,7 +118,7 @@
         empty.hidden = quantity > 0 || Boolean(success && !success.hidden);
         filled.hidden = quantity === 0;
         cards.forEach(updateCardQuantity);
-        updateSubmit();
+        updateSubmit(sum);
     }
 
     function updateRow(entry) {
