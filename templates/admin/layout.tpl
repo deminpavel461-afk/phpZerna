@@ -7,6 +7,7 @@
     <meta name="robots" content="noindex">
     <meta name="description" content="Управление сайтом кофейни «Зерна»">
     <title><?= escape($title) ?> · Зерна</title>
+    <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/base/vars.css')) ?>">
     <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/admin.css')) ?>">
     <link rel="stylesheet" href="<?= escape(versionedAsset('/assets/css/blocks/admin.css')) ?>">
     <script src="<?= escape(versionedAsset('/assets/js/modules/admin.js')) ?>" defer></script>
