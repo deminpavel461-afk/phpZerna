@@ -166,3 +166,27 @@ CREATE TABLE IF NOT EXISTS reviews (
     published INTEGER NOT NULL DEFAULT 1 CHECK (published IN (0, 1)),
     revision INTEGER NOT NULL DEFAULT 1
 );
+
+CREATE TABLE IF NOT EXISTS blog_categories (
+    slug TEXT PRIMARY KEY NOT NULL,
+    label TEXT NOT NULL,
+    name_key TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS blog_articles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT NOT NULL UNIQUE,
+    category TEXT NOT NULL REFERENCES blog_categories(slug),
+    topic TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    intro TEXT NOT NULL,
+    heading TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    image TEXT NOT NULL DEFAULT '',
+    alt TEXT NOT NULL DEFAULT '',
+    related TEXT NOT NULL DEFAULT '',
+    position INTEGER NOT NULL DEFAULT 0 CHECK (position >= 0),
+    published INTEGER NOT NULL DEFAULT 0 CHECK (published IN (0, 1)),
+    revision INTEGER NOT NULL DEFAULT 1
+);

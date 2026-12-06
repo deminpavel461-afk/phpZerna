@@ -46,6 +46,7 @@ function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingFo
     $catalog = getItems($database, 'catalog', true);
     $variants = getVariants($database);
     $reviews = getReviews($database, true);
+    $blogArticles = array_slice(getBlogArticles($database, true), 0, 4, true);
     $copy = getLandingCopy($database);
     $bookingEnabled = $editorCsrf === null && mailEnabled(getMailSettings($database));
     $database->commit();
@@ -99,6 +100,7 @@ function showLanding(PDO $database, ?string $editorCsrf = null, array $bookingFo
         'landingStyles' => versionedStylesheetImports('/assets/css/main.css'),
         'publicSiteOrigin' => getPublicSiteOrigin(),
         'reviews' => $reviews,
+        'blogArticles' => $blogArticles, 'blogCategories' => blogCategories($database),
         'menuGroups' => $menuGroups, 'catalogItems' => $items['catalog'] ?? [],
         'menuCategories' => $menuCategories, 'catalogCategories' => itemCategories('catalog'),
         'landingText' => $landingText, 'editor' => $editor, 'editorCsrf' => $editorCsrf, 'editorRevision' => $copy['revision'], 'editorMigrationBanner' => $editorMigrationBanner,

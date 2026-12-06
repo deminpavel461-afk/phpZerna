@@ -106,7 +106,8 @@
 
     document.querySelectorAll('[data-admin-form]').forEach((form) => {
         const submit = form.querySelector('[type="submit"]');
-        form.addEventListener('submit', () => {
+        form.addEventListener('submit', (event) => {
+            if (event.submitter?.formTarget === '_blank') return;
             submit.disabled = true;
             form.setAttribute('aria-busy', 'true');
         });

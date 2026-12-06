@@ -1,4 +1,4 @@
-function enableMenuReorder(list) {
+function enableListReorder(list) {
     const status = list.nextElementSibling;
     const rows = () => Array.from(list.children);
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,22 +40,30 @@ function enableMenuReorder(list) {
         if (nextRows.every((row, index) => row === savedRows[index])) return;
         const rowIds = (orderedRows) => orderedRows.map((row) => row.dataset.orderId).join(',');
         const body = new URLSearchParams({
-            csrf: list.dataset.csrf, category: list.dataset.category, group: list.dataset.group,
+            csrf: list.dataset.csrf,
             previous: rowIds(savedRows), order: rowIds(nextRows),
         });
+        if (list.hasAttribute('data-menu-reorder')) {
+            body.set('category', list.dataset.category);
+            body.set('group', list.dataset.group);
+        }
         const focused = document.activeElement;
         busy = true;
         list.setAttribute('aria-busy', 'true');
         status.textContent = 'Сохраняем порядок…';
         updateControls();
         try {
-            const response = await fetch('/admin/menu/reorder', { method: 'POST', body });
-            if (!response.ok || !(await response.json()).success) throw new Error('Order was not confirmed');
+            const response = await fetch(list.dataset.reorderUrl || '/admin/menu/reorder', { method: 'POST', body });
+            if (!response.ok) throw new Error('Order was not confirmed');
+            const result = await response.json();
+            if (!result.success) throw new Error('Order was not confirmed');
             nextRows.forEach((row, index) => {
-                const position = String(index + 1);
+                const position = String(result.data?.positions?.[index] ?? index + 1);
                 if (row.dataset.position === position) return;
                 row.dataset.position = position;
                 row.dataset.revision = String(BigInt(row.dataset.revision) + 1n);
+                const label = row.querySelector('[data-order-position]');
+                if (label) label.textContent = position;
             });
             savedRows = nextRows;
             status.textContent = 'Порядок сохранён.';
@@ -74,6 +82,7 @@ function enableMenuReorder(list) {
     for (const row of savedRows) {
         row.querySelector('.admin__drag-grip').hidden = false;
         row.querySelector('.admin__item-order').hidden = false;
+        row.querySelectorAll('[data-order-step]').forEach((button) => { button.disabled = false; });
     }
     updateControls();
 
@@ -83,6 +92,7 @@ function enableMenuReorder(list) {
         gesture.offsetX = gesture.startX - rect.left;
         gesture.offsetY = gesture.startY - rect.top;
         ghost = dragged.cloneNode(true);
+        ghost.removeAttribute('id');
         ghost.classList.add('admin__item--floating');
         ghost.setAttribute('aria-hidden', 'true');
         ghost.inert = true;
@@ -166,7 +176,9 @@ function enableMenuReorder(list) {
     }, true);
     list.addEventListener('click', (event) => {
         const button = event.target.closest('[data-order-step]');
-        if (!button || button.getAttribute('aria-disabled') === 'true') return;
+        if (!button) return;
+        event.preventDefault();
+        if (button.getAttribute('aria-disabled') === 'true') return;
         const row = button.closest('[data-order-id]');
         const before = button.dataset.orderStep === 'up' ? row.previousElementSibling : row.nextElementSibling.nextElementSibling;
         moveRow(row, before);
@@ -175,4 +187,4 @@ function enableMenuReorder(list) {
     });
 }
 
-document.querySelectorAll('[data-menu-reorder]').forEach(enableMenuReorder);
+document.querySelectorAll('[data-menu-reorder], [data-blog-reorder]').forEach(enableListReorder);

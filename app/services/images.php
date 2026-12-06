@@ -14,7 +14,9 @@ function preparePublicImage(string $source): array
         $small = substr($source, 0, -5) . '-small.webp';
     } else {
         $root = dirname(__DIR__, 2) . '/';
-        $small = substr($source, 0, -5) . (str_contains($source, 'neighborhood') ? '-739w.webp' : '-380w.webp');
+        $small = str_starts_with($source, 'assets/images/blog-') && str_ends_with($source, '-960w.webp')
+            ? substr($source, 0, -9) . '480w.webp'
+            : substr($source, 0, -5) . (str_contains($source, 'neighborhood') ? '-739w.webp' : '-380w.webp');
     }
     $fullSize = is_file($root . $source) ? getimagesize($root . $source) : false;
     if (!$fullSize) {

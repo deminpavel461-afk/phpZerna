@@ -13,7 +13,7 @@ RewriteRule !^\.well-known/acme-challenge/ https://zerna24.ru%{REQUEST_URI} [R=3
 
 RewriteCond %{DOCUMENT_ROOT}/.deploying -f
 RewriteRule !^maintenance\.html$ - [R=503,END]
-RewriteRule ^(?:admin(?:/.*)?|orders/?|bookings/?|privacy/?|media/.*|llms\.txt|index\.html)$ /index.php [L]
+RewriteRule ^(?:admin(?:/.*)?|blog(?:/.*)?|orders/?|bookings/?|privacy/?|media/.*|llms\.txt|index\.html)$ /index.php [L]
 
 <IfModule mod_headers.c>
     <Files "maintenance.html">

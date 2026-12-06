@@ -25,7 +25,7 @@ function showAdmin(PDO $database, string $page, string $title, array $data = [])
     $signedIn = isset($data['section']);
     $navigation = $recovery
         ? ['migrations' => 'Обновления базы', 'backups' => 'Резервные копии']
-        : ['orders' => 'Заказы', 'menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга', 'reviews' => 'Отзывы',
+        : ['orders' => 'Заказы', 'menu' => 'Меню', 'contacts' => 'Контакты и график', 'landing' => 'Тексты лендинга', 'reviews' => 'Отзывы', 'blog' => 'Блог',
             'mail' => 'Почта', 'migrations' => 'Обновления базы', 'backups' => 'Резервные копии', 'password' => 'Пароль'];
     $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/admin', PHP_URL_PATH) ?: '/admin';
     render('admin/layout', $data + [
@@ -131,6 +131,19 @@ function handleAdmin(PDO $database, string $path, string $method, array $migrati
     }
     if ($path === '/admin/migrations/read' && $method === 'POST') {
         acknowledgeMigrationBanner($database);
+        return;
+    }
+    if ($path === '/admin/blog/reorder') {
+        if ($method === 'POST') {
+            reorderAdminBlog($database);
+        } else {
+            header('Allow: POST');
+            http_response_code(405);
+        }
+        return;
+    }
+    if ($path === '/admin/blog' || preg_match('~^/admin/blog/(new|[1-9][0-9]*)(?:/preview)?$~D', $path)) {
+        handleAdminBlog($database, $path, $method);
         return;
     }
     if ($path === '/admin/reviews') {

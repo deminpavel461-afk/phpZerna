@@ -211,6 +211,34 @@
     }
 }
 
+/* Blog */
+:root {
+    --blog-width: 70rem;
+    --blog-article-width: 51.25rem;
+    --blog-radius: 1.25rem;
+    --blog-bg: var(--page-bg);
+    --blog-color: var(--ink);
+    --blog-muted: var(--subtle);
+    --blog-accent: var(--green-dark);
+    --blog-card-bg: var(--paper);
+    --blog-featured-bg: var(--sage);
+    --blog-soft-bg: var(--sage-light);
+    --blog-action-bg: var(--green-dark);
+    --blog-action-color: var(--paper);
+}
+
+.dark-mode {
+    --blog-bg: var(--green-dark);
+    --blog-color: var(--paper);
+    --blog-muted: var(--paper);
+    --blog-accent: var(--paper);
+    --blog-card-bg: var(--green);
+    --blog-featured-bg: var(--green);
+    --blog-soft-bg: var(--green);
+    --blog-action-bg: var(--paper);
+    --blog-action-color: var(--green-dark);
+}
+
 /* Reviews */
 :root {
     --reviews-bg: linear-gradient(120deg, var(--sage-light), var(--sage-deep)) var(--sage-light);

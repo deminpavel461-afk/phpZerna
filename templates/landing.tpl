@@ -58,6 +58,7 @@
                     <a href="#benefits">Почему у нас</a>
                     <a href="#atmosphere">Атмосфера</a>
                     <?php if ($reviews || $editor): ?><a href="#reviews">Отзывы</a><?php endif; ?>
+                    <?php if ($blogArticles): ?><a href="#blog">Блог</a><?php endif; ?>
                     <a href="#visit">Контакты</a>
                     <a class="site-header__reservation" href="#order">Бронь</a>
                 </nav>
@@ -227,6 +228,11 @@
             </section>
 
             <?php render('components/reviews', compact('reviews', 'editor', 'landingText')); ?>
+            <?php if ($blogArticles): ?>
+                <?php render('components/blog-section', [
+                    'articles' => $blogArticles, 'categories' => $blogCategories, 'featuredSlug' => array_key_first($blogArticles),
+                ]); ?>
+            <?php endif; ?>
 
             <section class="visit section" id="visit" aria-labelledby="visit-title">
                 <div class="container visit__inner">

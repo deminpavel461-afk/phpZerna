@@ -29,11 +29,13 @@ require __DIR__ . '/app/core/http.php';
 require __DIR__ . '/app/models/content.php';
 require __DIR__ . '/app/models/admin.php';
 require __DIR__ . '/app/models/reviews.php';
+require __DIR__ . '/app/models/blog.php';
 require __DIR__ . '/app/models/landing-copy.php';
 require __DIR__ . '/app/models/orders.php';
 require __DIR__ . '/app/models/mail.php';
 require __DIR__ . '/app/validators/content.php';
 require __DIR__ . '/app/validators/reviews.php';
+require __DIR__ . '/app/validators/blog.php';
 require __DIR__ . '/app/validators/landing-copy.php';
 require __DIR__ . '/app/validators/orders.php';
 require __DIR__ . '/app/validators/bookings.php';
@@ -41,7 +43,9 @@ require __DIR__ . '/app/services/images.php';
 require __DIR__ . '/app/services/mail.php';
 require __DIR__ . '/app/controllers/admin.php';
 require __DIR__ . '/app/controllers/admin-reviews.php';
+require __DIR__ . '/app/controllers/admin-blog.php';
 require __DIR__ . '/app/controllers/landing.php';
+require __DIR__ . '/app/controllers/blog.php';
 require __DIR__ . '/app/controllers/orders.php';
 require __DIR__ . '/app/controllers/bookings.php';
 require __DIR__ . '/app/controllers/admin-orders.php';
@@ -85,6 +89,13 @@ try {
             showLlms(openDatabase());
         } elseif ($path === '/privacy') {
             showPrivacyPolicy();
+        } elseif ($path === '/blog' || str_starts_with($path, '/blog/')) {
+            if ($method === 'POST') {
+                header('Allow: GET, HEAD');
+                http_response_code(405);
+            } else {
+                showBlog(openDatabase(), $path);
+            }
         } elseif ($path === '/' || $path === '/index.php') {
             showLanding(openDatabase());
         } elseif ($path === '/index.html') {
